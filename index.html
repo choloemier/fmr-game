@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d0b14" />
+  <title>F.M.R. GAME - Fracasado, Maceta y Recontracachudo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="arcade-wrapper">
+    <header id="top-bar">
+      <div class="brand">
+        <span class="badge-fmr">F.M.R.</span>
+        <span class="brand-sub">SERGIO MIRANDA MURRIETA</span>
+      </div>
+      <div class="top-controls">
+        <button id="btn-stage-1" class="stage-btn" title="Etapa 1: Moto en Tingo María">E1</button>
+        <button id="btn-stage-2" class="stage-btn" title="Etapa 2: Pollo a la Brasa">E2</button>
+        <button id="btn-stage-3" class="stage-btn" title="Etapa 3: Makis y Chicha">E3</button>
+        <button id="btn-stage-4" class="stage-btn" title="Etapa 4: Terreno Suegros">E4</button>
+        <button id="btn-crt" class="ctrl-btn active" title="Efecto CRT">CRT</button>
+        <button id="btn-mute" class="ctrl-btn" title="Sonido 8-Bit">🔊</button>
+        <button id="btn-fullscreen" class="ctrl-btn" title="Pantalla Completa">⛶</button>
+      </div>
+    </header>
+
+    <main id="screen-container" class="crt">
+      <canvas id="gameCanvas" width="640" height="360"></canvas>
+      <div id="scanlines"></div>
+    </main>
+
+    <!-- Controles ergonómicos para Celular (Multi-Touch) y PC -->
+    <footer id="bottom-bar">
+      <div class="touch-dpad" id="touch-dpad" aria-label="Cruceta direccional">
+        <div class="dpad-grid">
+          <span class="dpad-empty"></span>
+          <button data-dir="up" class="pad-btn up">▲</button>
+          <span class="dpad-empty"></span>
+          <button data-dir="left" class="pad-btn left">◀</button>
+          <span class="dpad-center">✚</span>
+          <button data-dir="right" class="pad-btn right">▶</button>
+          <span class="dpad-empty"></span>
+          <button data-dir="down" class="pad-btn down">▼</button>
+          <span class="dpad-empty"></span>
+        </div>
+      </div>
+
+      <div class="hint-bar" id="controls-hint">
+        <span>PC: <b>WASD / FLECHAS</b> + <b>ESPACIO / CLICK</b></span>
+        <span>CELULAR: <b>CRUCETA TÁCTIL</b> + <b>BOTÓN ACCIÓN / TOCAR PANTALLA</b></span>
+        <span class="fictional-note">* Parodia 100% ficticia en Pixel Art — MODO DIFÍCIL *</span>
+      </div>
+
+      <div class="touch-actions">
+        <button id="btn-action" class="action-btn">¡ACCIÓN!<br><small>TAP / CLICK</small></button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/stages.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
