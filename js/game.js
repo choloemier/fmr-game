@@ -1,10 +1,10 @@
 // ============================================================
-// F.M.R. GAME - MOTOR PRINCIPAL, MULTI-TOUCH CELULAR E HISTORIA
+// F.M.R. GAME - MOTOR PRINCIPAL, MULTI-TOUCH CELULAR Y SAGA 8 ETAPAS
 // ============================================================
 
 const STAGE_INTROS = {
   1: {
-    badge: 'CAPÍTULO 1 DE 4 — MOVIMIENTO PARABÓLICO (DIFÍCIL)',
+    badge: 'CAPÍTULO 1 DE 8 — MOVIMIENTO PARABÓLICO',
     title: 'RUMBO A LA CITA EN TINGO MARÍA (45-58 km/h)',
     story: [
       'Sergio Miranda Murrieta sale en su moto por Tingo María rumbo',
@@ -16,7 +16,7 @@ const STAGE_INTROS = {
     bgm: 'moto'
   },
   2: {
-    badge: 'CAPÍTULO 2 DE 4 — DINÁMICA Y SUPERVIVENCIA URBANA',
+    badge: 'CAPÍTULO 2 DE 8 — DINÁMICA Y SUPERVIVENCIA URBANA',
     title: 'ASALTO EN POLLERÍA "EL GORDITO" (2880 J)',
     story: [
       '¡Un choro te arrebata el Pollo a la Brasa, mete piques y te',
@@ -28,7 +28,7 @@ const STAGE_INTROS = {
     bgm: 'pollo'
   },
   3: {
-    badge: 'CAPÍTULO 3 DE 4 — HIDRODINÁMICA EN EL SEMÁFORO',
+    badge: 'CAPÍTULO 3 DE 8 — HIDRODINÁMICA EN EL SEMÁFORO',
     title: '5 BARRAS DE MAKIS Y 4L DE CHICHA (500 mm)',
     story: [
       'Tu "casi nada" canceló la cita por "asesoría con el Profe',
@@ -40,18 +40,68 @@ const STAGE_INTROS = {
     bgm: 'makis'
   },
   4: {
-    badge: 'CAPÍTULO 4 DE 4 — ECONOMÍA DOMÉSTICA Y EXPROPIACIÓN',
+    badge: 'CAPÍTULO 4 DE 8 — SIGILO ACADÉMICO Y ROCHE VIRAL',
+    title: 'FIGURITAS DEL MUNDIAL EN CLASE + FACEBOOK',
+    story: [
+      'Al día siguiente en Cálculo III, Sergio intenta pegar sus 8',
+      'figuritas cromadas del Mundial en plena clase. ¡Tapa el álbum',
+      'con tu cuaderno cuando el profe voltee o cuando el compañero',
+      'sapo saque su celular para subirte al GRUPO DE FACEBOOK!'
+    ],
+    controls: 'ABAJO/S o BOTÓN "TAPAR ÁLBUM": Esconder  |  ACCIÓN: Pegar figurita',
+    bgm: 'clase'
+  },
+  5: {
+    badge: 'CAPÍTULO 5 DE 8 — DESASTRE NOCTURNO Y MENDICIDAD DIGITAL',
+    title: 'PATADA A LA BOTELLA + S/ 20 EN DISCORD POR YAPE',
+    story: [
+      'Para olvidar el meme de Facebook, sales con tus patas, ¡pero',
+      'le pateas y rompes la botella de vidrio de trago a tu amigo!',
+      'Sin un sol en el bolsillo, métete rápido a DISCORD a rogar',
+      'S/ 20.00 por YAPE antes que todos se desconecten o te muteen.'
+    ],
+    controls: 'PARTE 1: ACCIÓN para patear botella | PARTE 2: Cambia canal y ruega Yape',
+    bgm: 'discord'
+  },
+  6: {
+    badge: 'CAPÍTULO 6 DE 8 — EMPRENDIMIENTO MACETA',
+    title: 'ALQUILER DE BANQUITOS DE PLÁSTICO NEGROS',
+    story: [
+      'Endeudado por los Yapes, Sergio emprende alquilando sus',
+      'banquitos redondos de plástico negro en una pollada. ¡Apila',
+      'hasta 4 sin que se caiga la torre, atiende las mesas rápido',
+      'y atrapa al vecino conchudo que se quiere robar tu banquito!'
+    ],
+    controls: 'CRUCETA / WASD / TOCAR MAPA: Moverse  |  ACCIÓN: Cargar/Entregar/Atrapar',
+    bgm: 'sillas'
+  },
+  7: {
+    badge: 'CAPÍTULO 7 DE 8 — ECONOMÍA DOMÉSTICA Y EXPROPIACIÓN',
     title: 'TERRENO DE LOS SUEGROS (200 m² / $40,500 USD)',
     story: [
-      'Alterna LADRILLOS y CEMENTO para levantar los 90 m² sin que',
-      'el perro despierte a los suegros ni te atrapen sus conos [!].',
+      'Con lo ahorrado, alterna LADRILLOS y CEMENTO en el terreno',
+      'de los suegros sin que el perro los despierte ni te vean [!].',
       'SECRETO: Investiga los arbustos arriba a la derecha para',
-      'descubrir el EASTER EGG del PROFE GARDIN...'
+      'descubrir el EASTER EGG de tu casi nada con el PROFE GARDIN.'
     ],
     controls: 'CRUCETA / WASD / TOCAR MAPA: Moverse  |  ACCIÓN: Construir muro',
     bgm: 'obra'
+  },
+  8: {
+    badge: 'CAPÍTULO 8 DE 8 — GRAN FINAL DE LA SAGA F.M.R.',
+    title: 'DUELO FINAL: TIRO AL PIE DEL PROFE GARDIN',
+    story: [
+      '¡Hora del ajuste de cuentas en el patio de la facultad! El',
+      'Profe Gardin corre lanzándote exámenes con "05" y cubriéndose',
+      'con su fólder. ¡Compensa el VIENTO, esquiva los 05, cuida a',
+      'Firulais y acierta 6 DISPAROS DIRECTOS EN SU PIE / MOCASÍN!'
+    ],
+    controls: 'IZQ / DER: Moverse y apuntar con viento  |  ACCIÓN / TAP: Disparar al pie',
+    bgm: 'duelo'
   }
 };
+
+const TOTAL_STAGES = 8;
 
 class FMRGame {
   constructor() {
@@ -84,7 +134,6 @@ class FMRGame {
   }
 
   bindEvents() {
-    // Teclado PC
     window.addEventListener('keydown', (e) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
@@ -113,7 +162,6 @@ class FMRGame {
       if (e.code === 'Space' || e.code === 'Enter') this.input.actionHeld = false;
     });
 
-    // Pantalla / Canvas: soporta Clicks rápidos, Multi-Touch y Swipe vertical en celular!
     this.canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       const rect = this.canvas.getBoundingClientRect();
@@ -139,7 +187,6 @@ class FMRGame {
       this.swipeStartY = null;
     });
 
-    // Botón grande ¡ACCIÓN! independiente (Multi-Touch sin interferir con la cruceta!)
     const btnAction = document.getElementById('btn-action');
     if (btnAction) {
       btnAction.addEventListener('pointerdown', (e) => {
@@ -158,7 +205,6 @@ class FMRGame {
       btnAction.addEventListener('pointerleave', releaseAction);
     }
 
-    // Cruceta D-Pad Multi-Touch deslizante (puedes deslizar el pulgar entre flechas en celular!)
     const dpad = document.getElementById('touch-dpad');
     if (dpad) {
       let dpadPointerId = null;
@@ -179,7 +225,6 @@ class FMRGame {
         this.input.up = dy < -deadzone;
         this.input.down = dy > deadzone;
 
-        // Disparo discreto para cambio de carril en Etapa 2 (Pollo)
         if (this.state === 'playing' && this.activeStage && this.activeStage.onKeyTap) {
           if (this.input.up && (!prevUp || isInitialTap)) this.activeStage.onKeyTap('ArrowUp');
           if (this.input.down && (!prevDown || isInitialTap)) this.activeStage.onKeyTap('ArrowDown');
@@ -219,8 +264,8 @@ class FMRGame {
       dpad.addEventListener('pointercancel', clearDpad);
     }
 
-    // Selección directa E1..E4
-    [1, 2, 3, 4].forEach((n) => {
+    // Selección directa E1..E8
+    for (let n = 1; n <= TOTAL_STAGES; n++) {
       const b = document.getElementById(`btn-stage-${n}`);
       if (b) {
         b.addEventListener('click', () => {
@@ -229,9 +274,8 @@ class FMRGame {
           this.prepareStage(n);
         });
       }
-    });
+    }
 
-    // CRT toggle
     const btnCrt = document.getElementById('btn-crt');
     const screenContainer = document.getElementById('screen-container');
     if (btnCrt && screenContainer) {
@@ -241,7 +285,6 @@ class FMRGame {
       });
     }
 
-    // Mute toggle
     const btnMute = document.getElementById('btn-mute');
     if (btnMute) {
       btnMute.addEventListener('click', () => {
@@ -250,7 +293,6 @@ class FMRGame {
       });
     }
 
-    // Pantalla completa en celular / PC
     const btnFs = document.getElementById('btn-fullscreen');
     if (btnFs) {
       btnFs.addEventListener('click', () => {
@@ -265,12 +307,12 @@ class FMRGame {
   }
 
   updateTopStageButtons() {
-    [1, 2, 3, 4].forEach((n) => {
+    for (let n = 1; n <= TOTAL_STAGES; n++) {
       const b = document.getElementById(`btn-stage-${n}`);
       if (b) {
         b.classList.toggle('current', this.state !== 'title' && this.currentStageNum === n);
       }
-    });
+    }
   }
 
   handlePrimaryAction(cx, cy) {
@@ -302,7 +344,7 @@ class FMRGame {
 
     if (this.state === 'stage_clear') {
       window.audio.sfxSelect();
-      if (this.currentStageNum < 4) {
+      if (this.currentStageNum < TOTAL_STAGES) {
         this.prepareStage(this.currentStageNum + 1);
       } else {
         this.state = 'ending';
@@ -329,10 +371,19 @@ class FMRGame {
 
   startStageGameplay() {
     this.state = 'playing';
-    if (this.currentStageNum === 1) this.activeStage = new MotoStage(this);
-    else if (this.currentStageNum === 2) this.activeStage = new PolloStage(this);
-    else if (this.currentStageNum === 3) this.activeStage = new MakisStage(this);
-    else this.activeStage = new ConstruccionStage(this);
+    switch (this.currentStageNum) {
+      case 1: this.activeStage = new MotoStage(this); break;
+      case 2: this.activeStage = new PolloStage(this); break;
+      case 3: this.activeStage = new MakisStage(this); break;
+      case 4: this.activeStage = new FiguritasStage(this); break;
+      case 5: this.activeStage = new BotellaDiscordStage(this); break;
+      case 6: this.activeStage = new SillasStage(this); break;
+      case 7: this.activeStage = new ConstruccionStage(this); break;
+      case 8:
+      default:
+        this.activeStage = new ProfePieStage(this);
+        break;
+    }
   }
 
   completeStage(stageNum, details = {}) {
@@ -397,27 +448,28 @@ class FMRGame {
     PixelArt.rect(ctx, 0, 272, this.W, 88, '#231c38');
     PixelArt.rect(ctx, 0, 272, this.W, 5, '#f5b942');
 
-    PixelArt.panel(ctx, 48, 18, 544, 112, '#1d1436', '#f5b942');
-    PixelArt.text(ctx, 'F.M.R. GAME', 320, 32, 24, '#ff3b5c', 'center', '#000000');
-    PixelArt.text(ctx, 'FRACASADO, MACETA Y RECONTRACACHUDO', 320, 70, 10, '#ffd43b', 'center');
-    PixelArt.text(ctx, 'PROTAGONISTA: SERGIO MIRANDA MURRIETA', 320, 94, 8, '#6be2ff', 'center');
-    PixelArt.text(ctx, 'EDICIÓN MÓVIL & PC — MODO DIFÍCIL (100% Ficción)', 320, 112, 6, '#b8afd4', 'center');
+    PixelArt.panel(ctx, 44, 16, 552, 114, '#1d1436', '#f5b942');
+    PixelArt.text(ctx, 'F.M.R. GAME', 320, 30, 24, '#ff3b5c', 'center', '#000000');
+    PixelArt.text(ctx, 'FRACASADO, MACETA Y RECONTRACACHUDO', 320, 68, 10, '#ffd43b', 'center');
+    PixelArt.text(ctx, 'SERGIO MIRANDA MURRIETA — SAGA 8 ETAPAS', 320, 92, 8, '#6be2ff', 'center');
+    PixelArt.text(ctx, 'EDICIÓN MÓVIL & PC COMPLETA (100% Ficción Paródica)', 320, 110, 6, '#b8afd4', 'center');
 
-    // Escena animada de portada
-    PixelArt.drawSergioMoto(ctx, 130, 244, 0.35 + Math.sin(this.titleTimer * 4) * 0.25, Math.floor(this.titleTimer * 10));
-    PixelArt.drawSergio(ctx, 285, 240, 2.5, 'run', this.titleTimer * 8);
-    PixelArt.drawThief(ctx, 358, 244, this.titleTimer * 8, true);
-    PixelArt.rect(ctx, 450, 195, 16, 77, '#ffd60a');
-    PixelArt.rect(ctx, 450, 245, 16, 27, '#8e24aa');
-    PixelArt.drawEasterEggCouple(ctx, 545, 244, false, this.titleTimer);
+    // Desfile de íconos en la portada: Moto, Pollo, Poste, Botella, Banquito Negro y Profe Gardin!
+    PixelArt.drawSergioMoto(ctx, 112, 244, 0.35 + Math.sin(this.titleTimer * 4) * 0.25, Math.floor(this.titleTimer * 10));
+    PixelArt.drawSergio(ctx, 248, 240, 2.3, 'run', this.titleTimer * 8);
+    PixelArt.drawThief(ctx, 315, 244, this.titleTimer * 8, true);
+    PixelArt.drawGlassBottle(ctx, 386, 250, 2.1);
+    PixelArt.drawBlackPlasticStool(ctx, 440, 256, 1.9);
+    PixelArt.drawBlackPlasticStool(ctx, 440, 241, 1.9);
+    PixelArt.drawEasterEggCouple(ctx, 548, 244, false, this.titleTimer);
 
     if (Math.floor(this.titleTimer * 2.5) % 2 === 0) {
       PixelArt.panel(ctx, 135, 146, 370, 38, '#2b123f', '#38e54d');
       PixelArt.text(ctx, 'TOCA LA PANTALLA O ESPACIO PARA JUGAR', 320, 161, 8, '#baffc4', 'center');
     }
 
-    PixelArt.text(ctx, '1.Tingo María  ->  2.Pollo a la Brasa  ->  3.Makis y Chicha  ->  4.Profe Gardin', 320, 304, 6, '#e0d9f5', 'center');
-    PixelArt.text(ctx, 'Compatible con Celular (Multi-Touch) y Teclado/Mouse', 320, 325, 6, '#9c92ba', 'center');
+    PixelArt.text(ctx, 'E1:Moto • E2:Pollo • E3:Makis • E4:Mundial/FB • E5:Discord/Yape • E6:Banquitos • E7:Obra • E8:Duelo', 320, 302, 5, '#e0d9f5', 'center');
+    PixelArt.text(ctx, 'Juega en orden cronológico o elige etapa arriba (E1 - E8)', 320, 324, 6, '#9c92ba', 'center');
   }
 
   renderIntroCard(ctx) {
@@ -428,15 +480,15 @@ class FMRGame {
     PixelArt.rect(ctx, 50, 34, 540, 28, '#231c38');
     PixelArt.text(ctx, info.badge, 320, 44, 8, '#ffd43b', 'center', null);
 
-    PixelArt.text(ctx, info.title, 320, 78, 10, '#7a1c1c', 'center', null);
+    PixelArt.text(ctx, info.title, 320, 78, 9, '#7a1c1c', 'center', null);
 
     info.story.forEach((line, idx) => {
-      PixelArt.text(ctx, line, 62, 110 + idx * 22, 8, '#1e1b24', 'left', null);
+      PixelArt.text(ctx, line, 60, 110 + idx * 22, 8, '#1e1b24', 'left', null);
     });
 
-    PixelArt.panel(ctx, 58, 210, 524, 54, '#241c38', '#f5b942');
+    PixelArt.panel(ctx, 54, 210, 532, 54, '#241c38', '#f5b942');
     PixelArt.text(ctx, 'CONTROLES EN PC Y CELULAR:', 320, 220, 7, '#ffd43b', 'center');
-    PixelArt.text(ctx, info.controls, 320, 240, 7, '#ffffff', 'center');
+    PixelArt.text(ctx, info.controls, 320, 240, 6, '#ffffff', 'center');
 
     if (Math.floor(this.titleTimer * 3) % 2 === 0) {
       PixelArt.panel(ctx, 155, 280, 330, 40, '#1b5e20', '#38e54d');
@@ -448,7 +500,7 @@ class FMRGame {
     PixelArt.rect(ctx, 0, 0, this.W, this.H, '#12211c');
     PixelArt.panel(ctx, 55, 44, 530, 272, '#182f27', '#38e54d');
 
-    PixelArt.text(ctx, `¡ETAPA ${this.currentStageNum} SUPERADA!`, 320, 70, 14, '#38e54d', 'center');
+    PixelArt.text(ctx, `¡ETAPA ${this.currentStageNum} DE ${TOTAL_STAGES} SUPERADA!`, 320, 70, 13, '#38e54d', 'center');
     PixelArt.drawSergio(ctx, 320, 146, 3, 'idle', this.titleTimer * 4);
 
     const words = this.clearInfo.bonusText.split(' ');
@@ -461,11 +513,11 @@ class FMRGame {
     PixelArt.text(ctx, line1, 320, 196, 7, '#ffd43b', 'center');
     if (line2) PixelArt.text(ctx, line2, 320, 214, 7, '#ffd43b', 'center');
 
-    const nextLabel = this.currentStageNum < 4
+    const nextLabel = this.currentStageNum < TOTAL_STAGES
       ? `IR A ETAPA ${this.currentStageNum + 1} [TOCA O ESPACIO]`
-      : 'VER FINAL DE LA SAGA [TOCA O ESPACIO]';
+      : 'VER FINAL ÉPICO DE LA SAGA [TOCA O ESPACIO]';
 
-    PixelArt.panel(ctx, 125, 248, 390, 42, '#254a3d', '#ffd43b');
+    PixelArt.panel(ctx, 115, 248, 410, 42, '#254a3d', '#ffd43b');
     PixelArt.text(ctx, nextLabel, 320, 265, 8, '#ffffff', 'center');
   }
 
@@ -474,7 +526,7 @@ class FMRGame {
     PixelArt.panel(ctx, 46, 40, 548, 280, '#1f0c16', '#ff3b5c');
 
     PixelArt.text(ctx, '¡FRACASO EN LA ETAPA!', 320, 64, 13, '#ff3b5c', 'center');
-    PixelArt.text(ctx, this.gameOverInfo.title, 320, 100, 8, '#ffd43b', 'center');
+    PixelArt.text(ctx, this.gameOverInfo.title, 320, 100, 7, '#ffd43b', 'center');
 
     const words = this.gameOverInfo.tip.split(' ');
     let l1 = '';
@@ -495,34 +547,35 @@ class FMRGame {
 
   renderEnding(ctx) {
     PixelArt.rect(ctx, 0, 0, this.W, this.H, '#160f29');
-    PixelArt.panel(ctx, 36, 22, 568, 316, '#1f1638', '#f5b942');
+    PixelArt.panel(ctx, 32, 16, 576, 328, '#1f1638', '#f5b942');
 
-    if (this.easterEggUnlocked || this.clearInfo.easterEggEnding) {
-      PixelArt.text(ctx, '¡FINAL SECRETO DESBLOQUEADO!', 320, 42, 12, '#38e54d', 'center');
-      PixelArt.text(ctx, 'RANGO: MACETA CON DIGNIDAD RECUPERADA', 320, 66, 8, '#ffd43b', 'center');
+    PixelArt.text(ctx, '¡¡SAGA COMPLETA DE 8 ETAPAS SUPERADA!!', 320, 32, 11, '#38e54d', 'center');
+    PixelArt.text(
+      ctx,
+      this.easterEggUnlocked ? 'RANGO SUPREMO: LEYENDA F.M.R. CON LOTE PROPIO' : 'RANGO: SOBREVIVIENTE F.M.R. (DESCUBRE EL EASTER EGG EN E7)',
+      320,
+      54,
+      7,
+      '#ffd43b',
+      'center'
+    );
 
-      PixelArt.drawSergio(ctx, 210, 148, 2.8, 'blueprint', this.titleTimer * 5);
-      PixelArt.drawEasterEggCouple(ctx, 415, 148, true, this.titleTimer);
+    PixelArt.drawSergio(ctx, 180, 128, 2.5, 'blueprint', this.titleTimer * 5);
+    PixelArt.drawBlackPlasticStool(ctx, 305, 138, 1.9);
+    PixelArt.drawProfeGardinBoss(ctx, 445, 118, this.titleTimer, 1);
 
-      PixelArt.text(ctx, 'Resumen Cronológico de Sergio Miranda Murrieta:', 320, 194, 7, '#6be2ff', 'center');
-      PixelArt.text(ctx, '1. Hundió su celular al bolsillo bajo lluvia en Tingo María.', 320, 214, 7, '#ffffff', 'center');
-      PixelArt.text(ctx, '2. Superó la finta del choro y tacleó a 2880 J por su Pollo.', 320, 230, 7, '#ffffff', 'center');
-      PixelArt.text(ctx, '3. Expulsó los 500 mm de makis y chicha esquivando al Serenazgo.', 320, 246, 7, '#ffffff', 'center');
-      PixelArt.text(ctx, '4. Descubrió al Profe Gardin y compró SU PROPIO LOTE.', 320, 262, 7, '#baffc4', 'center');
-    } else {
-      PixelArt.text(ctx, '¡SAGA F.M.R. COMPLETADA!', 320, 42, 13, '#ff4d6d', 'center');
-      PixelArt.text(ctx, 'FINAL A: DONACIÓN FORZOSA ($40,500 PERDIDOS)', 320, 66, 8, '#ffd43b', 'center');
+    const summary = [
+      '1-2: Salvó su cel en Tingo María y tacleó por su Pollo a la Brasa.',
+      '3-4: Vomitó 500mm de chicha y salió en Facebook con su Álbum.',
+      '5-6: Rompió el trago, pidió S/20 en Discord y alquiló banquitos.',
+      '7-8: Enfrentó la obra de los suegros y le dio en el pie al Profe Gardin.'
+    ];
+    summary.forEach((line, i) => {
+      PixelArt.text(ctx, line, 320, 186 + i * 20, 6, i === 3 ? '#baffc4' : '#ffffff', 'center');
+    });
 
-      PixelArt.drawSergio(ctx, 320, 145, 2.8, 'idle', this.titleTimer * 4);
-
-      PixelArt.text(ctx, 'Construiste la casa entera esquivando al perro y a los suegros...', 320, 198, 7, '#ffffff', 'center');
-      PixelArt.text(ctx, '¡pero al año tu "casi nada" igual se fue con el Profe Gardin!', 320, 216, 7, '#ff8fa3', 'center');
-      PixelArt.text(ctx, 'SECRETO: Juega E4 e investiga detrás de los arbustos de', 320, 244, 7, '#38e54d', 'center');
-      PixelArt.text(ctx, 'arriba a la derecha para descubrir al Profe Gardin.', 320, 260, 7, '#38e54d', 'center');
-    }
-
-    PixelArt.panel(ctx, 150, 286, 340, 36, '#2d204f', '#6be2ff');
-    PixelArt.text(ctx, 'VOLVER AL TÍTULO [TOCA / ESPACIO]', 320, 300, 8, '#ffffff', 'center');
+    PixelArt.panel(ctx, 150, 286, 340, 38, '#2d204f', '#6be2ff');
+    PixelArt.text(ctx, 'VOLVER AL TÍTULO [TOCA / ESPACIO]', 320, 301, 8, '#ffffff', 'center');
   }
 }
 

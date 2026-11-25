@@ -561,6 +561,171 @@ const PixelArt = {
     }
 
     ctx.restore();
+  },
+
+  // ------------------------------------------------------------
+  // BANQUITO REDONDO DE PLÁSTICO NEGRO (Idéntico a la foto subida!)
+  // Con textura punteada circular arriba, huequito central, 4 patas y aro inferior
+  // ------------------------------------------------------------
+  drawBlackPlasticStool(ctx, x, y, scale = 1.6) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    const p = scale;
+
+    // Sombra en el piso
+    this.rect(ctx, -9 * p, 9 * p, 18 * p, 3 * p, 'rgba(0,0,0,0.38)');
+
+    // Patas traseras anguladas
+    this.rect(ctx, -6 * p, -2 * p, 2 * p, 10 * p, '#141518');
+    this.rect(ctx, 4 * p, -2 * p, 2 * p, 10 * p, '#141518');
+
+    // Aro plástico inferior de refuerzo (característico del banquito negro!)
+    this.rect(ctx, -7 * p, 4 * p, 14 * p, 2 * p, '#1b1d21');
+    this.rect(ctx, -6 * p, 4 * p, 12 * p, 1 * p, '#343840');
+
+    // Patas delanteras con brillo plástico vertical
+    this.rect(ctx, -8 * p, -2 * p, 3 * p, 12 * p, '#101114');
+    this.rect(ctx, -7 * p, -1 * p, 1 * p, 10 * p, '#404550'); // brillo
+    this.rect(ctx, 5 * p, -2 * p, 3 * p, 12 * p, '#101114');
+    this.rect(ctx, 6 * p, -1 * p, 1 * p, 10 * p, '#404550');  // brillo
+
+    // Faldón cilíndrico del asiento
+    this.rect(ctx, -8 * p, -5 * p, 16 * p, 4 * p, '#16181d');
+    this.rect(ctx, -7 * p, -4 * p, 6 * p, 1 * p, '#495057');
+
+    // Tapa superior redonda con textura antideslizante gris y huequito central!
+    this.rect(ctx, -7 * p, -8 * p, 14 * p, 4 * p, '#252830');
+    this.rect(ctx, -5 * p, -9 * p, 10 * p, 5 * p, '#343a40');
+    // Textura de puntitos grises + agujero negro al centro
+    this.rect(ctx, -4 * p, -7 * p, 2 * p, 1 * p, '#6c757d');
+    this.rect(ctx, 2 * p, -7 * p, 2 * p, 1 * p, '#6c757d');
+    this.rect(ctx, -3 * p, -5 * p, 2 * p, 1 * p, '#6c757d');
+    this.rect(ctx, 1 * p, -5 * p, 2 * p, 1 * p, '#6c757d');
+    this.rect(ctx, -1 * p, -7 * p, 2 * p, 2 * p, '#090a0c'); // huequito central
+
+    ctx.restore();
+  },
+
+  // Botella de vidrio verde de trago (Etapa 5)
+  drawGlassBottle(ctx, x, y, scale = 2) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    const p = scale;
+    // Cuerpo de vidrio verde brillante
+    this.rect(ctx, -3 * p, -4 * p, 6 * p, 11 * p, '#1b7a38');
+    this.rect(ctx, -2 * p, -3 * p, 1 * p, 9 * p, '#69db7c'); // reflejo del vidrio
+    // Cuello y pico dorado
+    this.rect(ctx, -1.5 * p, -9 * p, 3 * p, 5 * p, '#2b9348');
+    this.rect(ctx, -1.5 * p, -11 * p, 3 * p, 2 * p, '#ffd43b');
+    // Etiqueta blanca/roja de trago
+    this.rect(ctx, -3 * p, -1 * p, 6 * p, 4 * p, '#f8f9fa');
+    this.rect(ctx, -2 * p, 0, 4 * p, 2 * p, '#d62828');
+    ctx.restore();
+  },
+
+  // Comprobante morado Pixel-Art de YAPE (Etapa 5)
+  drawYapeCard(ctx, x, y, amount, sender) {
+    this.panel(ctx, x, y, 174, 68, '#5a189a', '#00f5d4');
+    this.text(ctx, '¡YAPE RECIBIDO!', x + 87, y + 9, 7, '#00f5d4', 'center');
+    this.text(ctx, `S/ ${amount.toFixed(2)}`, x + 87, y + 25, 11, '#ffffff', 'center');
+    this.text(ctx, `De: ${sender}`, x + 87, y + 46, 6, '#e0aaff', 'center');
+  },
+
+  // Publicación viral del Grupo de Facebook Universitario (Etapa 4)
+  drawFacebookPostModal(ctx, x, y, timer) {
+    this.panel(ctx, x, y, 420, 208, '#f0f2f5', '#1877f2');
+    // Barra azul clásica de Facebook
+    this.rect(ctx, x + 3, y + 3, 414, 28, '#1877f2');
+    this.text(ctx, 'f  GRUPO: CONFESIONES Y MEMES UNI', x + 14, y + 12, 8, '#ffffff', 'left', null);
+
+    // Autor del post
+    this.rect(ctx, x + 14, y + 38, 18, 18, '#3b5998');
+    this.text(ctx, 'Compañero Sapo Anónimo • Hace 1 min', x + 38, y + 43, 6, '#1c1e21', 'left', null);
+    this.text(ctx, '"JAJAJA miren a Sergio llenando su álbum del', x + 14, y + 62, 7, '#111111', 'left', null);
+    this.text(ctx, 'Mundial en plena clase en vez de atender 💀⚽"', x + 14, y + 76, 7, '#111111', 'left', null);
+
+    // Foto tomada a escondidas dentro del post!
+    this.rect(ctx, x + 55, y + 92, 310, 76, '#2b303a');
+    this.rect(ctx, x + 95, y + 136, 230, 30, '#8d5524'); // carpeta
+    // Álbum abierto sobre la carpeta en la foto
+    this.rect(ctx, x + 175, y + 126, 64, 24, '#ffd43b');
+    this.rect(ctx, x + 178, y + 128, 28, 20, '#ffffff');
+    this.rect(ctx, x + 208, y + 128, 28, 20, '#ffffff');
+    this.drawSergio(ctx, x + 150, y + 134, 1.6, 'idle', timer * 4);
+    this.text(ctx, '📸 FOTO INFRAGANTI', x + 255, y + 104, 6, '#ff4d6d', 'center');
+
+    // Reacciones Me divierte / Me gusta
+    this.rect(ctx, x + 14, y + 176, 392, 22, '#e4e6eb');
+    const likes = 1240 + Math.floor((timer * 35) % 180);
+    this.text(ctx, `😆👍 ${likes} Me divierte  •  342 comentarios`, x + 210, y + 183, 7, '#1877f2', 'center', null);
+  },
+
+  // PROFE GARDIN JEFE FINAL (Etapa 8 - Duelo de Tiro al Pie!)
+  // Devuelve las cajas exactas de sus dos pies/zapatos y su fólder escudo!
+  drawProfeGardinBoss(ctx, x, y, frame, hopTimer) {
+    ctx.save();
+    const bx = Math.round(x);
+    const by = Math.round(y - (hopTimer > 0 ? Math.abs(Math.sin(frame * 14)) * 18 : 0));
+    const p = 2.5;
+    const stride = hopTimer > 0 ? 0 : (Math.floor(frame * 6) % 2 === 0 ? 4 * p : -4 * p);
+
+    // Sombra
+    this.rect(ctx, bx - 14 * p, y + 18 * p, 28 * p, 3 * p, 'rgba(0,0,0,0.38)');
+
+    // Piernas de pantalón de vestir
+    this.rect(ctx, bx - 6 * p + stride * 0.4, by + 6 * p, 5 * p, 9 * p, '#2b303a');
+    this.rect(ctx, bx + 1 * p - stride * 0.4, by + 6 * p, 5 * p, 9 * p, '#22262e');
+
+    // ¡ZAPATOS MOCASINES DEL PROFE GARDIN (EL OBJETIVO A DISPARAR EN EL PIE)!
+    const foot1X = bx - 8 * p + stride * 0.5;
+    const foot1Y = by + 14 * p - (hopTimer > 0 ? 8 : 0);
+    const foot2X = bx + 1 * p - stride * 0.5;
+    const foot2Y = by + 14 * p;
+
+    const shoeCol = hopTimer > 0 ? '#9c27b0' : '#4a2511'; // se tiñen de chicha/pintura al darle!
+    this.rect(ctx, foot1X, foot1Y, 8 * p, 4 * p, shoeCol);
+    this.rect(ctx, foot1X - 1, foot1Y - 1, 8 * p + 2, 2, '#ffd43b'); // brillo del zapato
+    this.rect(ctx, foot2X, foot2Y, 8 * p, 4 * p, shoeCol);
+    this.rect(ctx, foot2X - 1, foot2Y - 1, 8 * p + 2, 2, '#ffd43b');
+
+    // Saco de catedrático y camisa
+    this.rect(ctx, bx - 7 * p, by - 5 * p, 14 * p, 12 * p, '#5f6775');
+    this.rect(ctx, bx - 2 * p, by - 4 * p, 4 * p, 10 * p, '#eceff4');
+    this.rect(ctx, bx - 1 * p, by - 3 * p, 2 * p, 8 * p, '#9e2a2b'); // corbata
+
+    // Fólder académico que usa como escudo a la altura del pecho!
+    const folderX = bx + 4 * p;
+    const folderY = by - 2 * p;
+    this.rect(ctx, folderX, folderY, 8 * p, 9 * p, '#8c5832');
+    this.rect(ctx, folderX + 2, folderY + 2, 8 * p - 4, 5 * p, '#f8f9fa');
+
+    // Cabeza + Lentes del Profe Gardin
+    this.rect(ctx, bx - 5 * p, by - 13 * p, 10 * p, 8 * p, '#dfb195');
+    this.rect(ctx, bx - 6 * p, by - 16 * p, 12 * p, 4 * p, '#4a3525');
+    this.rect(ctx, bx - 4 * p, by - 11 * p, 4 * p, 2 * p, '#111111');
+    this.rect(ctx, bx + 1 * p, by - 11 * p, 4 * p, 2 * p, '#111111');
+
+    if (hopTimer > 0) {
+      this.panel(ctx, bx - 68, by - 64, 136, 20, '#3b0014', '#ff4d88');
+      this.text(ctx, '¡¡AY MI PIE!! ¡MI MOCASÍN!', bx, by - 59, 6, '#ffd43b', 'center');
+    }
+
+    ctx.restore();
+
+    return {
+      feetBox: {
+        x: Math.min(foot1X, foot2X) - 6,
+        y: Math.min(foot1Y, foot2Y) - 6,
+        w: Math.abs(foot2X - foot1X) + 8 * p + 12,
+        h: 4 * p + 14
+      },
+      folderBox: {
+        x: folderX - 4,
+        y: folderY - 4,
+        w: 8 * p + 8,
+        h: 9 * p + 8
+      }
+    };
   }
 };
 

@@ -1,5 +1,5 @@
 // ============================================================
-// F.M.R. GAME - 8-BIT CHIPTUNE SYNTH & SFX ENGINE
+// F.M.R. GAME - 8-BIT CHIPTUNE SYNTH & SFX ENGINE (8 STAGES)
 // ============================================================
 
 class RetroAudio {
@@ -97,6 +97,40 @@ class RetroAudio {
     this.tone(150, 0.16, 'sawtooth', 0.1, 65);
   }
 
+  sfxGlassShatter() {
+    this.noise(0.35, 0.18);
+    this.tone(1200, 0.08, 'square', 0.11, 420);
+    setTimeout(() => this.tone(980, 0.1, 'sawtooth', 0.1, 310), 65);
+    setTimeout(() => this.noise(0.2, 0.12), 110);
+  }
+
+  sfxDiscordLeave() {
+    this.tone(587, 0.08, 'sine', 0.1);
+    setTimeout(() => this.tone(392, 0.12, 'sine', 0.1), 80);
+  }
+
+  sfxYape() {
+    const notes = [659, 880, 1175];
+    notes.forEach((n, idx) => {
+      setTimeout(() => this.tone(n, 0.11, 'triangle', 0.12), idx * 70);
+    });
+  }
+
+  sfxCameraShutter() {
+    this.noise(0.06, 0.14);
+    this.tone(1400, 0.05, 'square', 0.09, 900);
+  }
+
+  sfxSticker() {
+    this.noise(0.05, 0.07);
+    this.tone(520, 0.07, 'triangle', 0.09, 760);
+  }
+
+  sfxShoot() {
+    this.tone(720, 0.11, 'square', 0.09, 210);
+    this.noise(0.05, 0.06);
+  }
+
   sfxPickup() {
     this.tone(587, 0.06, 'square', 0.08);
     setTimeout(() => this.tone(880, 0.1, 'square', 0.08), 55);
@@ -182,9 +216,25 @@ class RetroAudio {
         tempo: 150,
         notes: [196, 233, 262, 277, 262, 233, 196, 175, 196, 233, 294, 277, 262, 233, 220, 196]
       },
+      clase: {
+        tempo: 175,
+        notes: [262, 0, 330, 0, 392, 330, 294, 0, 262, 0, 349, 0, 330, 294, 247, 0]
+      },
+      discord: {
+        tempo: 130,
+        notes: [294, 349, 440, 349, 294, 440, 523, 440, 262, 330, 392, 330, 247, 294, 392, 330]
+      },
+      sillas: {
+        tempo: 140,
+        notes: [262, 330, 392, 330, 440, 392, 330, 294, 262, 330, 392, 523, 494, 440, 392, 330]
+      },
       obra: {
-        tempo: 190,
+        tempo: 185,
         notes: [220, 0, 262, 0, 247, 0, 196, 0, 220, 262, 330, 0, 294, 0, 247, 0]
+      },
+      duelo: {
+        tempo: 110,
+        notes: [220, 262, 330, 440, 392, 330, 294, 262, 247, 294, 349, 494, 440, 392, 330, 247]
       }
     };
 
