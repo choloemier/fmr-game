@@ -366,7 +366,7 @@ class MotoStage {
 }
 
 // ------------------------------------------------------------
-// ETAPA 2: POLLERÍA "EL GORDITO" (¡ALTA DIFICULTAD! CHORO LANZA COSAS + ESTAMINA + FINTA)
+// ETAPA 2: POLLERÍA "EL GORDITO" (BALANCEADA + TACLEADA ARREGLADA SIN BUG)
 // ------------------------------------------------------------
 class PolloStage {
   constructor(game) {
@@ -378,7 +378,7 @@ class PolloStage {
 
   reset() {
     this.phase = 'intro';
-    this.introTimer = 1.8;
+    this.introTimer = 1.5;
 
     this.lanes = [216, 262, 308];
     this.laneIndex = 1;
@@ -386,22 +386,20 @@ class PolloStage {
     this.sergioX = 115;
 
     this.thiefLane = 1;
-    this.thiefLaneTimer = 0.9;
-    this.thiefThrowTimer = 1.6;
-    this.thiefSprintTimer = 4.2;
+    this.thiefLaneTimer = 1.45;
+    this.thiefThrowTimer = 2.4;
+    this.thiefSprintTimer = 6.0;
     this.thiefSprinting = 0;
-    this.feintUsed = false; // ¡La primera vez que lo alcanzas el choro te hace una finta y escapa!
 
-    this.gapMeters = 12.0;
+    this.gapMeters = 10.5;
     this.traveledMeters = 0;
-    this.thiefSpeed = 6.2;
-    this.sergioSpeed = 6.8;
+    this.thiefSpeed = 5.55;
+    this.sergioSpeed = 6.85;
     this.mass = 90;
 
-    // Estamina y temperatura del pollo
     this.stamina = 100;
     this.exhaustedTimer = 0;
-    this.maxTime = 36;
+    this.maxTime = 48;
     this.timeLeft = this.maxTime;
 
     this.timer = 0;
@@ -411,7 +409,7 @@ class PolloStage {
     this.stumbleTimer = 0;
     this.obstacles = [];
     this.items = [];
-    this.spawnTimer = 0.62;
+    this.spawnTimer = 0.92;
     this.popups = [];
     this.shake = 0;
   }
@@ -425,81 +423,74 @@ class PolloStage {
     }
   }
 
+  triggerTackleNow() {
+    // Alineación magnética limpia al carril del choro para que NUNCA falle por el mismo botón!
+    this.laneIndex = this.thiefLane;
+    this.sergioY = this.lanes[this.thiefLane];
+    this.phase = 'tackle';
+    this.tackleTimer = 1.3;
+    this.shake = 9;
+    window.audio.sfxTackle();
+    this.popups.push({
+      x: this.sergioX + 55,
+      y: this.sergioY - 52,
+      text: '¡¡TACLEADA DE 2880 JOULES!!',
+      color: '#38e54d',
+      life: 1.2
+    });
+  }
+
   onAction(canvasX, canvasY) {
     if (this.phase === 'intro' || this.phase === 'tackle') return;
 
-    // En celular / táctil: si toca directamente un carril en el lado izquierdo/central de la pista, cambia a ese carril!
-    if (typeof canvasY === 'number' && canvasY >= 195 && typeof canvasX === 'number' && canvasX < 460) {
+    // Si toca el botón verde "¡TACLEAR!" en pantalla cuando ya está cerca -> tacleada directa!
+    if (
+      this.gapMeters <= 3.6 &&
+      typeof canvasX === 'number' &&
+      typeof canvasY === 'number' &&
+      canvasX >= 455 &&
+      canvasY >= 120 &&
+      canvasY <= 185
+    ) {
+      this.triggerTackleNow();
+      return;
+    }
+
+    // Tocar un carril en pantalla cambia suavemente a ese carril
+    if (typeof canvasY === 'number' && canvasY >= 195 && typeof canvasX === 'number' && canvasX < 450) {
       if (canvasY < 240) this.laneIndex = 0;
       else if (canvasY < 286) this.laneIndex = 1;
       else this.laneIndex = 2;
     }
 
-    // Intento de TACLEADA cuando está cerca (< 2.4 m)
-    if (this.gapMeters <= 2.4) {
-      if (this.laneIndex !== this.thiefLane) {
-        // ¡Falló la tacleada por no estar en el mismo carril del choro!
-        window.audio.sfxBump();
-        this.stumbleTimer = 0.65;
-        this.gapMeters += 3.0;
-        this.popups.push({
-          x: this.sergioX + 40,
-          y: this.sergioY - 46,
-          text: '¡FALLASTE! ¡PONTE EN SU MISMO CARRIL!',
-          color: '#ff4d6d',
-          life: 1.0
-        });
+    // TACLEADA ARREGLADA SIN PENALIZACIÓN:
+    // Si estás a <= 3.4m y en su carril o carril vecino, se lanza magnéticamente y lo atrapa!
+    // Si estás a 2 carriles de distancia, te acerca 1 carril hacia él y sigue corriendo sin tropezar!
+    if (this.gapMeters <= 3.4) {
+      if (Math.abs(this.laneIndex - this.thiefLane) <= 1) {
+        this.triggerTackleNow();
         return;
+      } else {
+        this.laneIndex += Math.sign(this.thiefLane - this.laneIndex);
       }
-
-      // Primera vez que lo tienes a tiro: ¡EL CHORO HACE UNA FINTA CALLEJERA!
-      if (!this.feintUsed) {
-        this.feintUsed = true;
-        this.thiefLane = (this.thiefLane + 1 + Math.floor(Math.random() * 2)) % 3;
-        this.gapMeters = 5.4;
-        this.thiefSprinting = 1.6;
-        window.audio.sfxAlert();
-        this.popups.push({
-          x: this.sergioX + 90,
-          y: this.sergioY - 54,
-          text: '¡CHORO: "¡OLEEE MACETA!" (ESQUIVÓ LA 1RA)!',
-          color: '#ffd43b',
-          life: 1.3
-        });
-        return;
-      }
-
-      // ¡TACLEADA DEFINITIVA DE 2880 JOULES!
-      this.phase = 'tackle';
-      this.tackleTimer = 1.35;
-      this.shake = 9;
-      window.audio.sfxTackle();
-      this.popups.push({
-        x: this.sergioX + 55,
-        y: this.sergioY - 52,
-        text: '¡¡TACLEADA DEMOLEDORA DE 2880 J!!',
-        color: '#38e54d',
-        life: 1.2
-      });
-      return;
     }
 
-    // Sprint usando Aire/Estamina
+    // Sprint fluido
     if (this.stumbleTimer <= 0 && this.exhaustedTimer <= 0) {
-      this.stamina -= 13.5;
+      this.stamina -= 8.0;
       if (this.stamina <= 0) {
         this.stamina = 0;
-        this.exhaustedTimer = 1.25;
+        this.exhaustedTimer = 0.9;
         window.audio.sfxBeatMiss();
         this.popups.push({
           x: this.sergioX,
           y: this.sergioY - 48,
-          text: '¡TE QUEDASTE SIN AIRE! ¡COME AJÍ!',
-          color: '#ff4d6d',
-          life: 1.0
+          text: '¡TOMA AIRE UN SEGUNDO!',
+          color: '#ffd43b',
+          life: 0.8
         });
       } else {
-        this.sergioSpeed = Math.min(8.85, this.sergioSpeed + 0.56);
+        this.sergioSpeed = Math.min(8.8, this.sergioSpeed + 0.62);
       }
     }
   }
@@ -523,7 +514,7 @@ class PolloStage {
       this.sergioX += 95 * dt;
       if (this.tackleTimer <= 0) {
         this.game.completeStage(2, {
-          bonusText: `¡Superaste la finta del choro y recuperaste tu Pollo a la Brasa caliente a 2880 Joules!`
+          bonusText: '¡Tacleaste al choro a 2880 Joules y salvaste tu Pollo a la Brasa calientito!'
         });
       }
       return;
@@ -532,60 +523,46 @@ class PolloStage {
     const targetY = this.lanes[this.laneIndex];
     this.sergioY += (targetY - this.sergioY) * Math.min(1, dt * 16);
 
-    // Recuperación pasiva de aire cuando no estás agotado
     if (this.exhaustedTimer > 0) {
       this.exhaustedTimer -= dt;
-      this.stamina = Math.min(100, this.stamina + 34 * dt);
-      this.sergioSpeed = 4.9;
+      this.stamina = Math.min(100, this.stamina + 45 * dt);
+      this.sergioSpeed = 5.4;
     } else {
-      this.stamina = Math.min(100, this.stamina + 16.5 * dt);
+      this.stamina = Math.min(100, this.stamina + 24 * dt);
       if (this.stumbleTimer > 0) {
         this.stumbleTimer -= dt;
-        this.sergioSpeed = 3.9;
+        this.sergioSpeed = 4.6;
       } else {
-        const base = input.right ? 6.65 : 6.15;
-        this.sergioSpeed += (base - this.sergioSpeed) * dt * 2.5;
+        const base = input.right ? 6.85 : 6.45;
+        this.sergioSpeed += (base - this.sergioSpeed) * dt * 2.4;
       }
     }
 
-    // IA agresiva del Choro: sprints repentinos y lanzamiento de obstáculos hacia atrás!
     this.thiefSprintTimer -= dt;
     if (this.thiefSprintTimer <= 0) {
-      this.thiefSprintTimer = 4.6 + Math.random() * 2.2;
-      this.thiefSprinting = 1.45;
-      this.popups.push({
-        x: 420,
-        y: 168,
-        text: '¡EL CHORO METE PIQUE (7.4 m/s)!',
-        color: '#ff9f1c',
-        life: 1.0
-      });
+      this.thiefSprintTimer = 6.2 + Math.random() * 2.5;
+      this.thiefSprinting = 1.1;
     }
-    if (this.thiefSprinting > 0) {
-      this.thiefSprinting -= dt;
-      this.thiefSpeed = 7.4;
-    } else {
-      this.thiefSpeed = 6.25;
-    }
+    this.thiefSpeed = this.thiefSprinting > 0 ? 6.55 : 5.55;
+    if (this.thiefSprinting > 0) this.thiefSprinting -= dt;
 
     this.traveledMeters += this.sergioSpeed * dt * 1.25;
-    this.gapMeters -= (this.sergioSpeed - this.thiefSpeed) * dt * 1.2;
-    this.gapMeters = Math.max(1.25, this.gapMeters);
-    this.scrollX += this.sergioSpeed * 42 * dt;
+    this.gapMeters -= (this.sergioSpeed - this.thiefSpeed) * dt * 1.35;
+    this.gapMeters = Math.max(1.2, this.gapMeters);
+    this.scrollX += this.sergioSpeed * 40 * dt;
     this.timeLeft -= dt;
 
-    // El choro cambia de carril constantemente
+    // Cuando ya estás muy cerca (< 3.5m), el choro cambia menos de carril para no marear!
     this.thiefLaneTimer -= dt;
     if (this.thiefLaneTimer <= 0) {
-      this.thiefLaneTimer = 0.65 + Math.random() * 0.75;
+      this.thiefLaneTimer = this.gapMeters <= 3.8 ? 1.8 : (1.15 + Math.random() * 0.9);
       this.thiefLane = Math.floor(Math.random() * 3);
     }
 
-    // ¡El choro arroja obstáculos directamente desde su posición!
     const thiefScreenX = Math.min(585, this.sergioX + 38 + this.gapMeters * 26);
     this.thiefThrowTimer -= dt;
-    if (this.thiefThrowTimer <= 0 && thiefScreenX > 240) {
-      this.thiefThrowTimer = 1.55 + Math.random() * 0.85;
+    if (this.thiefThrowTimer <= 0 && thiefScreenX > 280) {
+      this.thiefThrowTimer = 2.3 + Math.random() * 1.1;
       const thrownKinds = ['platano', 'silla', 'caja'];
       const kind = thrownKinds[Math.floor(Math.random() * thrownKinds.length)];
       this.obstacles.push({
@@ -593,66 +570,56 @@ class PolloStage {
         x: thiefScreenX - 18,
         lane: this.thiefLane,
         y: this.lanes[this.thiefLane],
-        extraSpeed: 35
+        extraSpeed: 22
       });
     }
 
-    // Tráfico callejero adicional (mototaxis rápidas, perros, ají pollero)
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
-      this.spawnTimer = 0.54 + Math.random() * 0.36;
+      this.spawnTimer = 0.85 + Math.random() * 0.45;
       const lane = Math.floor(Math.random() * 3);
-      if (Math.random() < 0.32) {
+      if (Math.random() < 0.42) {
         this.items.push({ x: this.W + 30, lane, y: this.lanes[lane] });
       } else {
-        const kinds = ['perro', 'mototaxi', 'silla'];
+        const kinds = ['perro', 'silla', 'mototaxi'];
         const kind = kinds[Math.floor(Math.random() * kinds.length)];
         this.obstacles.push({
           kind,
           x: this.W + 40,
           lane,
           y: this.lanes[lane],
-          extraSpeed: kind === 'mototaxi' ? 115 : (kind === 'perro' ? 60 : 0)
+          extraSpeed: kind === 'mototaxi' ? 85 : (kind === 'perro' ? 42 : 0)
         });
       }
     }
 
-    // Recoger Ají Pollero (recupera aire + velocidad máxima!)
     for (let i = this.items.length - 1; i >= 0; i--) {
       const it = this.items[i];
-      it.x -= this.sergioSpeed * 42 * dt;
-      if (Math.abs(it.x - this.sergioX) < 26 && Math.abs(it.y - this.sergioY) < 20) {
+      it.x -= this.sergioSpeed * 40 * dt;
+      if (Math.abs(it.x - this.sergioX) < 28 && Math.abs(it.y - this.sergioY) < 22) {
         window.audio.sfxPickup();
-        this.stamina = Math.min(100, this.stamina + 42);
+        this.stamina = 100;
         this.exhaustedTimer = 0;
-        this.sergioSpeed = 8.95;
-        this.gapMeters = Math.max(1.25, this.gapMeters - 0.9);
-        this.popups.push({ x: this.sergioX, y: this.sergioY - 45, text: '¡AJÍ PICANTE! +AIRE +TURBO', color: '#ffd43b', life: 0.75 });
+        this.sergioSpeed = 9.0;
+        this.gapMeters = Math.max(1.2, this.gapMeters - 1.25);
+        this.popups.push({ x: this.sergioX, y: this.sergioY - 45, text: '¡AJÍ TURBO!', color: '#ffd43b', life: 0.7 });
         this.items.splice(i, 1);
         continue;
       }
       if (it.x < -40) this.items.splice(i, 1);
     }
 
-    // Colisión con obstáculos
     for (let i = this.obstacles.length - 1; i >= 0; i--) {
       const ob = this.obstacles[i];
-      ob.x -= (this.sergioSpeed * 42 + (ob.extraSpeed || 0)) * dt;
+      ob.x -= (this.sergioSpeed * 40 + (ob.extraSpeed || 0)) * dt;
 
-      const hitW = ob.kind === 'mototaxi' ? 32 : 23;
-      if (this.stumbleTimer <= 0 && Math.abs(ob.x - this.sergioX) < hitW && Math.abs(ob.y - this.sergioY) < 18) {
+      const hitW = ob.kind === 'mototaxi' ? 28 : 20;
+      if (this.stumbleTimer <= 0 && Math.abs(ob.x - this.sergioX) < hitW && Math.abs(ob.y - this.sergioY) < 16) {
         window.audio.sfxBump();
-        this.shake = 7;
-        this.stumbleTimer = 0.85;
-        this.gapMeters += ob.kind === 'mototaxi' ? 2.8 : 2.1;
-
-        if (ob.kind === 'platano') {
-          // ¡Cáscara de plátano te hace resbalar a otro carril!
-          this.laneIndex = (this.laneIndex + 1) % 3;
-          this.popups.push({ x: this.sergioX, y: this.sergioY - 45, text: '¡RESBALÓN CON PLÁTANO!', color: '#ffd43b', life: 0.85 });
-        } else {
-          this.popups.push({ x: this.sergioX, y: this.sergioY - 45, text: '¡IMPACTO! ¡SE ESCAPA EL CHORO!', color: '#ff4d6d', life: 0.85 });
-        }
+        this.shake = 6;
+        this.stumbleTimer = 0.55;
+        this.gapMeters += 1.35;
+        this.popups.push({ x: this.sergioX, y: this.sergioY - 45, text: '¡CUIDADO!', color: '#ff4d6d', life: 0.7 });
         this.obstacles.splice(i, 1);
         continue;
       }
@@ -665,10 +632,10 @@ class PolloStage {
       if (this.popups[i].life <= 0) this.popups.splice(i, 1);
     }
 
-    if (this.gapMeters > 21 || this.timeLeft <= 0) {
+    if (this.gapMeters > 25 || this.timeLeft <= 0) {
       this.game.triggerGameOver(
-        this.timeLeft <= 0 ? '¡EL POLLO Y LAS PAPAS SE HELARON!' : '¡EL CHORO SE PERDIÓ EN LA ESQUINA CON TU CENA!',
-        'Cuida tus 5 rayos de AIRE, recoge sobres de AJÍ, esquiva lo que arroja el choro y ponte en SU MISMO CARRIL para taclearlo.'
+        '¡SE ENFRIÓ EL POLLO A LA BRASA!',
+        'Esquiva cambiando de carril, agarra AJÍ amarillo y pulsa ACCIÓN al acercarte.'
       );
     }
   }
@@ -703,7 +670,6 @@ class PolloStage {
       }
     }
 
-    // Vereda y pista de 3 carriles
     PixelArt.rect(ctx, 0, 184, this.W, 20, '#b5b8c2');
     PixelArt.rect(ctx, 0, 204, this.W, 134, '#434652');
     PixelArt.rect(ctx, 0, 338, this.W, 22, '#262830');
@@ -714,14 +680,12 @@ class PolloStage {
       PixelArt.rect(ctx, lx + 18, 286, 40, 3, '#a5aab8');
     }
 
-    // Sobres de Ají Pollero
     this.items.forEach((it) => {
       PixelArt.rect(ctx, it.x - 8, it.y - 10, 16, 18, '#ffd43b');
       PixelArt.rect(ctx, it.x - 5, it.y - 7, 10, 12, '#ff5400');
       PixelArt.text(ctx, 'AJÍ', it.x, it.y - 20, 6, '#ffd43b', 'center');
     });
 
-    // Obstáculos callejeros y proyectiles del choro
     this.obstacles.forEach((ob) => {
       if (ob.kind === 'silla') {
         PixelArt.rect(ctx, ob.x - 10, ob.y - 16, 20, 22, '#f1f5f9');
@@ -755,23 +719,16 @@ class PolloStage {
     PixelArt.drawSergio(ctx, this.sergioX, this.sergioY, 2, sergioPose, this.animFrame);
 
     if (this.phase === 'intro') {
-      PixelArt.panel(ctx, 105, 96, 430, 64, '#2b0d16', '#ffd43b');
-      PixelArt.text(ctx, '¡EL CHORO SE LLEVA TU POLLO Y TIRA COSAS!', 320, 108, 8, '#ffd43b', 'center');
-      PixelArt.text(ctx, `Reaccionando en ${this.introTimer.toFixed(1)}s... ¡Prepárate para correr!`, 320, 130, 7, '#ffffff', 'center');
+      PixelArt.panel(ctx, 140, 104, 360, 50, '#2b0d16', '#ffd43b');
+      PixelArt.text(ctx, `¡CORRE EN ${this.introTimer.toFixed(1)}s!`, 320, 124, 10, '#ffd43b', 'center');
     }
 
-    if (this.phase === 'chase' && this.gapMeters <= 2.4) {
-      const aligned = this.laneIndex === this.thiefLane;
-      PixelArt.panel(ctx, 135, 136, 370, 38, aligned ? '#143d1f' : '#3d141c', aligned ? '#38e54d' : '#ff4d6d');
-      PixelArt.text(
-        ctx,
-        aligned ? '¡¡MISMO CARRIL: PULSA ACCIÓN PARA TACLEAR!!' : '¡PONTE EN EL CARRIL DEL CHORO PARA TACLEAR!',
-        320,
-        150,
-        7,
-        aligned ? '#baffc4' : '#ffd43b',
-        'center'
-      );
+    // BOTÓN GIGANTE Y CLARO DE TACLEADA CUANDO ESTÁS A TIRO!
+    if (this.phase === 'chase' && this.gapMeters <= 3.6) {
+      const flash = Math.floor(this.timer * 10) % 2 === 0;
+      PixelArt.panel(ctx, 458, 124, 172, 54, flash ? '#1b5e20' : '#103814', '#38e54d');
+      PixelArt.text(ctx, '🎯 ¡TACLEAR!', 544, 136, 9, '#ffffff', 'center');
+      PixelArt.text(ctx, 'TOCA / ESPACIO', 544, 156, 6, '#ffd43b', 'center');
     }
 
     this.popups.forEach((p) => PixelArt.text(ctx, p.text, p.x, p.y, 7, p.color, 'center'));
@@ -1186,7 +1143,7 @@ class MakisStage {
 }
 
 // ------------------------------------------------------------
-// ETAPA 4: CONSTRUCCIÓN EN TERRENO DE SUEGROS + PERRO + CEMENTO + PROFE GARDIN
+// ETAPA 7: CONSTRUCCIÓN EN VISTA 2.5D ARQUITECTÓNICA (TERRENO DE SUEGROS + PROFE GARDIN)
 // ------------------------------------------------------------
 class ConstruccionStage {
   constructor(game) {
@@ -1197,420 +1154,327 @@ class ConstruccionStage {
   }
 
   reset() {
-    this.sergioX = 110;
-    this.sergioY = 320;
-    // Ahora puede cargar 'none' | 'bricks' | 'cement'
-    this.carrying = 'none';
+    this.sergioX = 95;
+    this.sergioY = 282;
+    this.carrying = 'bricks'; // Arranca ya con ladrillos en mano!
+    this.progress = 0;        // 0..100% de la casa de ladrillos 2.5D ($40,500 USD)
+    this.needNext = 'bricks';
     this.animFrame = 0;
     this.timer = 0;
 
-    // 6 muros del plano de 90 m²: alternan requerimiento de LADRILLOS y MEZCLA DE CEMENTO conforme suben!
-    this.walls = [
-      { x: 255, y: 178, w: 72, h: 16, progress: 0, need: 'bricks' },
-      { x: 335, y: 178, w: 72, h: 16, progress: 0, need: 'cement' },
-      { x: 255, y: 196, w: 16, h: 68, progress: 0, need: 'bricks' },
-      { x: 391, y: 196, w: 16, h: 68, progress: 0, need: 'cement' },
-      { x: 322, y: 204, w: 16, h: 58, progress: 0, need: 'bricks' },
-      { x: 255, y: 266, w: 152, h: 16, progress: 0, need: 'bricks' }
-    ];
+    // Vigilancia de los Suegros desde la terraza 2.5D
+    this.suegroState = 'calm'; // 'calm' -> 'warn' -> 'watch'
+    this.stateTimer = 2.8;
 
-    // Suegros mucho más atentos!
-    this.suegroState = 'calm';
-    this.stateTimer = 2.4;
-    this.scanAngle1 = 0.48;
-    this.scanAngle2 = 0.68;
+    // Perro guardián caminando por el frente de la obra 2.5D
+    this.dogX = 360;
+    this.dogVx = -68;
+    this.dogBarkTimer = 0;
 
-    // Perro guardián patrullando el terreno!
-    this.dog = { x: 240, y: 240, vx: 64, vy: 28, barkCooldown: 0 };
-
-    // Easter Egg: "Casi Nada" besándose con el PROFE GARDIN
+    // Easter Egg a la derecha detrás de los arbustos tropicales
     this.easterEggFound = false;
     this.easterEggPopupTimer = 0;
     this.chichaSplashOnProfe = false;
 
-    this.mouseTarget = null;
+    this.mouseTargetX = null;
     this.popups = [];
   }
 
-  getTotalProgress() {
-    const sum = this.walls.reduce((acc, w) => acc + w.progress, 0);
-    return sum / (this.walls.length * 100);
-  }
-
-  onAction(canvasX, canvasY) {
-    // Globo de chicha cómico a los zapatos del Profe Gardin
-    if (this.easterEggFound && !this.chichaSplashOnProfe) {
-      const distProfe = Math.hypot(this.sergioX - 555, this.sergioY - 122);
-      if (distProfe < 95) {
-        this.chichaSplashOnProfe = true;
-        window.audio.sfxSplat();
-        this.popups.push({
-          x: 530,
-          y: 76,
-          text: '¡CHICHA MORADA A LOS ZAPATOS DEL PROFE GARDIN!',
-          color: '#e066ff',
-          life: 1.9
-        });
-      }
-    }
-
-    this.tryBuildNearest(26);
-
-    if (typeof canvasX === 'number' && typeof canvasY === 'number') {
-      this.mouseTarget = { x: canvasX, y: canvasY };
-    }
-  }
-
-  tryBuildNearest(amount) {
-    for (const w of this.walls) {
-      const cx = w.x + w.w / 2;
-      const cy = w.y + w.h / 2;
-      if (w.progress < 100 && Math.hypot(this.sergioX - cx, this.sergioY - cy) < 46) {
-        if (this.carrying !== w.need) {
-          const reqLabel = w.need === 'bricks' ? '¡ESTE MURO PIDE LADRILLOS!' : '¡ESTE MURO PIDE CEMENTO!';
-          this.popups.push({
-            x: cx,
-            y: cy - 26,
-            text: reqLabel,
-            color: '#ffd43b',
-            life: 0.85
-          });
-          return;
-        }
-
-        w.progress = Math.min(100, w.progress + amount);
-        window.audio.sfxBrick();
-        // Al avanzar 50% o 100% consume la carga y pide el otro material!
-        if (w.progress >= 100) {
-          this.carrying = 'none';
-          this.popups.push({ x: cx, y: cy - 22, text: '¡MURO TERMINADO!', color: '#38e54d', life: 0.9 });
-        } else if (w.progress >= 50 && amount >= 20) {
-          this.carrying = 'none';
-          w.need = w.need === 'bricks' ? 'cement' : 'bricks';
-          this.popups.push({
-            x: cx,
-            y: cy - 22,
-            text: w.need === 'cement' ? '¡AHORA TRAE CEMENTO!' : '¡AHORA TRAE LADRILLOS!',
-            color: '#6be2ff',
-            life: 0.9
-          });
-        }
-        return;
-      }
-    }
-  }
-
   isSergioHidden() {
-    if (this.sergioY > 304) return true;
-    if (this.sergioX > 485 && this.sergioY < 175) return true;
-    if (Math.hypot(this.sergioX - 462, this.sergioY - 252) < 30) return true;
-    for (const w of this.walls) {
-      if (w.progress >= 100) {
-        if (
-          this.sergioX >= w.x - 6 &&
-          this.sergioX <= w.x + w.w + 6 &&
-          this.sergioY >= w.y + 4 &&
-          this.sergioY <= w.y + w.h + 18
-        ) {
-          return true;
-        }
-      }
-    }
-    return false;
+    // Oculto detrás del camión de materiales (izquierda x <= 125) o dentro del arbusto/sendero secreto (derecha x >= 445)
+    return this.sergioX <= 125 || this.sergioX >= 445;
   }
 
-  isInVisionCone(sx, sy, angle) {
-    const dx = this.sergioX - sx;
-    const dy = this.sergioY - sy;
-    const dist = Math.hypot(dx, dy);
-    if (dist > 195) return false;
-    const a = Math.atan2(dy, dx);
-    let diff = a - angle;
-    while (diff > Math.PI) diff -= Math.PI * 2;
-    while (diff < -Math.PI) diff += Math.PI * 2;
-    return Math.abs(diff) < 0.45;
+  onAction(cx, cy) {
+    // Si está junto al Profe Gardin en el rincón derecho -> mancharle los zapatos!
+    if (this.easterEggFound && !this.chichaSplashOnProfe && this.sergioX > 505) {
+      this.chichaSplashOnProfe = true;
+      window.audio.sfxSplat();
+      this.popups.push({ x: 540, y: 145, text: '¡CHICHA A LOS ZAPATOS DEL PROFE!', color: '#e066ff', life: 1.5 });
+      return;
+    }
+
+    // Si está frente a la obra central 2.5D (x entre 220 y 405) -> construir hilada de ladrillos!
+    if (this.sergioX >= 215 && this.sergioX <= 410) {
+      if (this.carrying === 'none') {
+        this.popups.push({
+          x: this.sergioX,
+          y: 215,
+          text: '¡TRAE MATERIAL DEL CAMIÓN A LA IZQ!',
+          color: '#ffd43b',
+          life: 0.85
+        });
+      } else {
+        this.progress = Math.min(100, this.progress + 12.5);
+        window.audio.sfxBrick();
+        this.popups.push({
+          x: 315,
+          y: 175,
+          text: `+LADRILLOS (${Math.floor(this.progress)}%)`,
+          color: '#38e54d',
+          life: 0.65
+        });
+        // Cada 25% se gasta la tanda y debes ir al camión izquierdo a recargar (y esconderte!)
+        if (Math.floor(this.progress) % 25 < 12 && this.progress < 100 && Math.random() < 0.55) {
+          this.carrying = 'none';
+          this.needNext = this.needNext === 'bricks' ? 'cement' : 'bricks';
+        }
+      }
+      return;
+    }
+
+    if (typeof cx === 'number' && typeof cy === 'number' && cy > 70) {
+      this.mouseTargetX = cx;
+    }
   }
 
   update(dt, input) {
     this.timer += dt;
     if (this.easterEggPopupTimer > 0) this.easterEggPopupTimer -= dt;
-    if (this.dog.barkCooldown > 0) this.dog.barkCooldown -= dt;
+    if (this.dogBarkTimer > 0) this.dogBarkTimer -= dt;
 
-    // Cargar ladrillos o cemento pesa ("Maceta" camina un 16% más lento cargado)
-    const speed = this.carrying === 'none' ? 142 : 118;
-
+    const speed = this.carrying === 'none' ? 168 : 142;
     let vx = 0;
-    let vy = 0;
     if (input.left) vx -= 1;
     if (input.right) vx += 1;
-    if (input.up) vy -= 1;
-    if (input.down) vy += 1;
 
-    if (vx !== 0 || vy !== 0) {
-      this.mouseTarget = null;
-      const len = Math.hypot(vx, vy);
-      this.sergioX += (vx / len) * speed * dt;
-      this.sergioY += (vy / len) * speed * dt;
-      this.animFrame += dt * 10;
-    } else if (this.mouseTarget) {
-      const dx = this.mouseTarget.x - this.sergioX;
-      const dy = this.mouseTarget.y - this.sergioY;
-      const d = Math.hypot(dx, dy);
-      if (d > 6) {
-        this.sergioX += (dx / d) * speed * dt;
-        this.sergioY += (dy / d) * speed * dt;
-        this.animFrame += dt * 10;
+    if (vx !== 0) {
+      this.mouseTargetX = null;
+      this.sergioX += vx * speed * dt;
+      this.animFrame += dt * 11;
+    } else if (this.mouseTargetX !== null) {
+      const dx = this.mouseTargetX - this.sergioX;
+      if (Math.abs(dx) > 6) {
+        this.sergioX += Math.sign(dx) * speed * dt;
+        this.animFrame += dt * 11;
       } else {
-        this.mouseTarget = null;
+        this.mouseTargetX = null;
       }
     }
 
-    this.sergioX = Math.max(28, Math.min(this.W - 28, this.sergioX));
-    this.sergioY = Math.max(76, Math.min(this.H - 22, this.sergioY));
+    this.sergioX = Math.max(42, Math.min(this.W - 36, this.sergioX));
 
-    // Estación 1: Tarima de LADRILLOS (abajo izquierda)
-    if (this.carrying !== 'bricks' && Math.hypot(this.sergioX - 86, this.sergioY - 324) < 34) {
-      this.carrying = 'bricks';
+    // Recarga automática al llegar al camión de obra a la izquierda!
+    if (this.carrying === 'none' && this.sergioX <= 122) {
+      this.carrying = this.needNext;
       window.audio.sfxPickup();
-      this.popups.push({ x: 86, y: 286, text: '¡LADRILLOS LISTOS!', color: '#ff9f1c', life: 0.75 });
-    }
-
-    // Estación 2: Mezcladora de CEMENTO (abajo centro)
-    if (this.carrying !== 'cement' && Math.hypot(this.sergioX - 210, this.sergioY - 324) < 34) {
-      this.carrying = 'cement';
-      window.audio.sfxPickup();
-      this.popups.push({ x: 210, y: 286, text: '¡BALDE DE CEMENTO LISTO!', color: '#6be2ff', life: 0.75 });
-    }
-
-    // Patrulla del perro guardián de los suegros!
-    this.dog.x += this.dog.vx * dt;
-    this.dog.y += this.dog.vy * dt;
-    if (this.dog.x < 195 || this.dog.x > 425) this.dog.vx *= -1;
-    if (this.dog.y < 172 || this.dog.y > 286) this.dog.vy *= -1;
-
-    if (
-      !this.isSergioHidden() &&
-      this.dog.barkCooldown <= 0 &&
-      Math.hypot(this.sergioX - this.dog.x, this.sergioY - this.dog.y) < 42
-    ) {
-      this.dog.barkCooldown = 2.6;
-      this.suegroState = 'watch';
-      this.stateTimer = 2.6;
-      this.scanAngle1 = Math.atan2(this.sergioY - 138, this.sergioX - 165);
-      this.scanAngle2 = Math.atan2(this.sergioY - 132, this.sergioX - 222);
-      window.audio.sfxAlert();
       this.popups.push({
-        x: this.dog.x,
-        y: this.dog.y - 34,
-        text: '¡EL PERRO DESPERTÓ A LOS SUEGROS!',
-        color: '#ff3b5c',
-        life: 1.1
+        x: 92,
+        y: 222,
+        text: this.carrying === 'bricks' ? '¡LADRILLOS CARGADOS!' : '¡MEZCLA CARGADA!',
+        color: '#ffd43b',
+        life: 0.8
       });
     }
 
-    // Descubrir el EASTER EGG del PROFE GARDIN (arriba derecha)
-    if (!this.easterEggFound && this.sergioX > 495 && this.sergioY < 168) {
+    // Construcción fluida manteniendo presionado ACCIÓN frente a la casa
+    if (input.actionHeld && this.carrying !== 'none' && this.sergioX >= 215 && this.sergioX <= 410) {
+      const prevStep = Math.floor(this.progress / 10);
+      this.progress = Math.min(100, this.progress + 22 * dt);
+      if (Math.floor(this.progress / 10) > prevStep) {
+        window.audio.sfxBrick();
+        if (Math.floor(this.progress / 10) % 3 === 0 && this.progress < 98) {
+          this.carrying = 'none';
+          this.needNext = this.needNext === 'bricks' ? 'cement' : 'bricks';
+        }
+      }
+    }
+
+    // Perro guardián patrullando la zona central
+    this.dogX += this.dogVx * dt;
+    if (this.dogX < 165) { this.dogX = 165; this.dogVx = Math.abs(this.dogVx); }
+    if (this.dogX > 420) { this.dogX = 420; this.dogVx = -Math.abs(this.dogVx); }
+
+    if (!this.isSergioHidden() && this.dogBarkTimer <= 0 && Math.abs(this.sergioX - this.dogX) < 28) {
+      this.dogBarkTimer = 2.5;
+      if (this.suegroState === 'calm') {
+        this.suegroState = 'warn';
+        this.stateTimer = 0.85;
+      }
+      window.audio.sfxAlert();
+      this.popups.push({ x: this.dogX, y: 245, text: '¡GUAU! ¡VIENEN LOS SUEGROS!', color: '#ff3b5c', life: 0.9 });
+    }
+
+    // Descubrir el Easter Egg del Profe Gardin caminando más allá del arbusto derecho!
+    if (!this.easterEggFound && this.sergioX >= 515) {
       this.easterEggFound = true;
       this.game.easterEggUnlocked = true;
-      this.easterEggPopupTimer = 4.8;
+      this.easterEggPopupTimer = 4.0;
       window.audio.sfxHeartbreak();
-      this.popups.push({
-        x: 460,
-        y: 80,
-        text: '¡¡DESCUBRISTE A TU CASI NADA CON EL PROFE GARDIN!!',
-        color: '#ff4d88',
-        life: 2.5
-      });
     }
 
-    if (this.easterEggFound && Math.hypot(this.sergioX - 555, this.sergioY - 324) < 36) {
-      this.game.completeStage(7, {
-        easterEggEnding: true,
-        bonusText: '¡Descubriste al Profe Gardin en pleno beso y salvaste tus $40,500 USD! ¡Ahora toca el duelo final contra él!'
-      });
-      return;
-    }
-
-    // Vigilancia más rápida e implacable de los Suegros
+    // Vigilancia de los Suegros desde el balcón/jardín
     this.stateTimer -= dt;
     if (this.suegroState === 'calm' && this.stateTimer <= 0) {
       this.suegroState = 'warn';
-      this.stateTimer = 1.15; // Menos tiempo de aviso = más reflejos!
-      this.scanAngle1 = 0.30 + Math.random() * 0.50;
-      this.scanAngle2 = 0.42 + Math.random() * 0.50;
+      this.stateTimer = 1.35;
       window.audio.sfxSelect();
     } else if (this.suegroState === 'warn' && this.stateTimer <= 0) {
       this.suegroState = 'watch';
-      this.stateTimer = 2.6;
+      this.stateTimer = 2.1;
       window.audio.sfxAlert();
     } else if (this.suegroState === 'watch') {
-      this.scanAngle1 += Math.sin(this.timer * 3.8) * 0.52 * dt;
-      this.scanAngle2 -= Math.cos(this.timer * 3.8) * 0.52 * dt;
-
       if (!this.isSergioHidden()) {
-        const caught1 = this.isInVisionCone(165, 138, this.scanAngle1);
-        const caught2 = this.isInVisionCone(222, 132, this.scanAngle2);
-        if (caught1 || caught2) {
-          const invested = Math.round(this.getTotalProgress() * 40500);
-          this.game.triggerGameOver(
-            '¡LOS SUEGROS TE ATRAPARON EN SU TERRENO!',
-            `Te botaron y expropiaron tus $${invested.toLocaleString()} USD invertidos (Dignidad: 0%). ¡Cuidado con el perro y escóndete apenas salga [?]!`
-          );
-          return;
-        }
+        const invested = Math.round((this.progress / 100) * 40500);
+        this.game.triggerGameOver(
+          '¡LOS SUEGROS TE VIERON CONSTRUYENDO!',
+          `Se quedaron con tus $${invested.toLocaleString()} USD. Escóndete en el CAMIÓN (izq) o ARBUSTO (der) cuando salga [?].`
+        );
+        return;
       }
-
       if (this.stateTimer <= 0) {
         this.suegroState = 'calm';
-        this.stateTimer = 2.0 + Math.random() * 1.1;
+        this.stateTimer = 2.5 + Math.random() * 1.2;
       }
     }
 
     for (let i = this.popups.length - 1; i >= 0; i--) {
-      this.popups[i].y -= 22 * dt;
+      this.popups[i].y -= 24 * dt;
       this.popups[i].life -= dt;
       if (this.popups[i].life <= 0) this.popups.splice(i, 1);
     }
 
-    if (this.getTotalProgress() >= 1.0) {
+    if (this.progress >= 100) {
       this.game.completeStage(7, {
         easterEggEnding: this.easterEggFound,
-        bonusText: this.easterEggFound
-          ? '¡Levantaste los 90 m² Y descubriste al Profe Gardin! ¡Prepárate para el duelo final!'
-          : '¡Construiste los 90 m² ($40,500 USD) sin ser visto! (Pista: detrás de los arbustos arriba a la derecha se esconde el Profe Gardin...)'
+        bonusText: '¡Levantaste el primer piso en vista 2.5D sin que los suegros te quitaran tu inversión!'
       });
     }
   }
 
   render(ctx) {
-    PixelArt.rect(ctx, 0, 54, this.W, 250, '#588157');
+    // Cielo amazónico soleado + colinas verdes en perspectiva 2.5D
+    PixelArt.rect(ctx, 0, 50, this.W, 145, '#8ecae6');
+    PixelArt.rect(ctx, 0, 145, this.W, 65, '#74c69d');
+    PixelArt.drawPalm(ctx, 465, 168);
+    PixelArt.drawPalm(ctx, 610, 174);
 
-    // Casa de los Suegros
-    PixelArt.rect(ctx, 24, 72, 108, 72, '#d5bdaf');
-    PixelArt.rect(ctx, 18, 62, 120, 16, '#7f5539');
-    PixelArt.rect(ctx, 42, 102, 24, 42, '#6c584c');
-    PixelArt.rect(ctx, 82, 96, 28, 22, '#a8dadc');
+    // ---------------- FONDO IZQUIERDO 2.5D: CASA Y JARDÍN DE LOS SUEGROS ----------------
+    PixelArt.rect(ctx, 14, 92, 130, 86, '#ede0d4');
+    // Techo a dos aguas en 2.5D
+    PixelArt.rect(ctx, 8, 76, 142, 18, '#9c6644');
+    PixelArt.rect(ctx, 18, 66, 122, 12, '#b08968');
+    PixelArt.rect(ctx, 36, 126, 26, 52, '#6c584c'); // puerta
+    PixelArt.rect(ctx, 82, 116, 38, 28, '#a8dadc'); // ventana
 
-    for (let fx = 140; fx < 450; fx += 18) {
-      PixelArt.rect(ctx, fx, 156, 14, 3, '#ced4da');
-      PixelArt.rect(ctx, fx + 4, 148, 3, 14, '#adb5bd');
+    // Terraza elevada de los Suegros mirando hacia la obra!
+    PixelArt.rect(ctx, 144, 152, 96, 32, '#52b788');
+    PixelArt.drawSuegro(ctx, 168, 156, true, this.suegroState, 0.35);
+    PixelArt.drawSuegro(ctx, 212, 156, false, this.suegroState, 0.35);
+    // Cerco blanco en perspectiva
+    for (let fx = 12; fx < 245; fx += 16) {
+      PixelArt.rect(ctx, fx, 170, 10, 18, '#f8f9fa');
     }
 
-    // Terreno 200 m²
-    PixelArt.rect(ctx, 215, 166, 230, 134, '#b08968');
-    PixelArt.rect(ctx, 223, 172, 214, 122, '#ddb892');
-    PixelArt.text(ctx, 'TERRENO SUEGROS (200m² - 17m)', 330, 290, 6, '#3d2612', 'center', null);
-
-    // Arbusto escondite
-    PixelArt.rect(ctx, 442, 232, 42, 38, '#2d6a4f');
-    PixelArt.rect(ctx, 448, 226, 30, 12, '#40916c');
-    PixelArt.text(ctx, 'ESCONDER', 463, 273, 5, '#b7e4c7', 'center');
-
-    // EASTER EGG OCULTO: "Casi Nada" + PROFE GARDIN
-    PixelArt.rect(ctx, 488, 68, 140, 105, '#344e41');
-    PixelArt.drawEasterEggCouple(ctx, 558, 120, this.easterEggFound, this.timer);
-    if (this.chichaSplashOnProfe) {
-      PixelArt.rect(ctx, 556, 132, 26, 10, '#9c27b0');
-    }
-    if (!this.easterEggFound) {
-      PixelArt.rect(ctx, 482, 120, 146, 52, '#1b4332');
-      PixelArt.rect(ctx, 490, 112, 130, 16, '#2d6a4f');
-      PixelArt.text(ctx, '¿ruidos raros?', 555, 155, 6, '#ffb3cc', 'center');
+    // Haz de vigilancia rojo sobre todo el terreno central cuando los suegros miran [!]
+    if (this.suegroState === 'watch') {
+      PixelArt.rect(ctx, 130, 184, 315, 126, 'rgba(255, 45, 75, 0.24)');
+    } else if (this.suegroState === 'warn') {
+      PixelArt.rect(ctx, 130, 184, 315, 126, 'rgba(255, 212, 59, 0.16)');
     }
 
-    // Vereda Segura + DOS ESTACIONES DE MATERIALES (Ladrillos + Cemento)
-    PixelArt.rect(ctx, 0, 304, this.W, 56, '#495057');
-    PixelArt.rect(ctx, 0, 304, this.W, 5, '#adb5bd');
+    // ---------------- SUELO 2.5D EN PERSPECTIVA ----------------
+    PixelArt.rect(ctx, 0, 184, this.W, 118, '#d4a373'); // lote de tierra 200 m²
+    PixelArt.rect(ctx, 0, 298, this.W, 62, '#495057');  // pista frontal
+    PixelArt.rect(ctx, 0, 296, this.W, 5, '#adb5bd');   // sardinel
 
-    // 1. Tarima de Ladrillos
-    PixelArt.panel(ctx, 36, 308, 100, 44, '#3b1d11', '#ff9f1c');
-    PixelArt.rect(ctx, 50, 315, 28, 13, '#bc4728');
-    PixelArt.rect(ctx, 84, 315, 28, 13, '#d45a38');
-    PixelArt.text(ctx, '1.LADRILLOS', 86, 335, 6, '#ffd43b', 'center');
+    // ---------------- CASA EN CONSTRUCCIÓN EN VISTA 2.5D (SUBE HILADA POR HILADA!) ----------------
+    const hx = 228;
+    const hy = 268; // base de la fachada
+    const hw = 176;
+    const maxWallH = 104;
+    const curWallH = Math.round((this.progress / 100) * maxWallH);
 
-    // 2. Mezcladora / Baldes de Cemento
-    PixelArt.panel(ctx, 154, 308, 112, 44, '#1b263b', '#6be2ff');
-    PixelArt.rect(ctx, 184, 314, 22, 15, '#8d99ae');
-    PixelArt.rect(ctx, 214, 314, 22, 15, '#adb5bd');
-    PixelArt.text(ctx, '2.CEMENTO', 210, 335, 6, '#a5d8ff', 'center');
+    // Losa de cimentación gris con perspectiva lateral
+    PixelArt.rect(ctx, hx - 8, hy, hw + 24, 12, '#6c757d');
+    PixelArt.rect(ctx, hx - 4, hy - 4, hw + 16, 6, '#adb5bd');
 
-    PixelArt.text(ctx, 'CALLE SEGURA', 368, 326, 6, '#ced4da', 'center');
-
-    if (this.easterEggFound) {
-      PixelArt.panel(ctx, 476, 307, 154, 46, '#143622', '#38e54d');
-      PixelArt.text(ctx, 'OPCIÓN E: HUIR', 553, 315, 7, '#38e54d', 'center');
-      PixelArt.text(ctx, 'CON MIS $40,500', 553, 330, 7, '#ffffff', 'center');
-    }
-
-    // Muros del plano con icono de qué material piden (ladrillo naranja o cemento gris!)
-    this.walls.forEach((w) => {
-      PixelArt.rect(ctx, w.x, w.y, w.w, w.h, 'rgba(56, 130, 246, 0.38)');
-      if (w.progress > 0) {
-        const fillW = w.w >= w.h ? Math.floor((w.progress / 100) * w.w) : w.w;
-        const fillH = w.h > w.w ? Math.floor((w.progress / 100) * w.h) : w.h;
-        PixelArt.rect(ctx, w.x, w.y, fillW, fillH, '#b84a27');
-        PixelArt.rect(ctx, w.x + 2, w.y + 2, Math.max(0, fillW - 4), Math.max(0, fillH - 4), '#d45d37');
-      }
-      if (w.progress < 100) {
-        const ix = Math.round(w.x + w.w / 2 - 5);
-        const iy = Math.round(w.y + w.h / 2 - 5);
-        PixelArt.rect(ctx, ix - 1, iy - 1, 12, 10, '#000000');
-        PixelArt.rect(ctx, ix, iy, 10, 8, w.need === 'bricks' ? '#ff7b00' : '#8ecae6');
-      }
+    // Columnas de concreto con fierros asomando arriba (clásico de construcción peruana!)
+    [hx, hx + 84, hx + hw - 10].forEach((cx) => {
+      PixelArt.rect(ctx, cx, hy - maxWallH, 10, maxWallH, '#8d99ae');
+      PixelArt.rect(ctx, cx + 2, hy - maxWallH - 14, 2, 14, '#343a40'); // mechas de fierro!
+      PixelArt.rect(ctx, cx + 6, hy - maxWallH - 12, 2, 12, '#343a40');
     });
 
-    // Perro Guardián
-    PixelArt.drawGuardDog(ctx, this.dog.x, this.dog.y, this.timer * 8, this.dog.vx < 0, this.dog.barkCooldown > 1.6);
+    // Pared de ladrillos rojos 2.5D subiendo fila por fila + pared lateral sombreada
+    if (curWallH > 0) {
+      // Pared frontal de ladrillo King Kong
+      PixelArt.rect(ctx, hx + 10, hy - curWallH, hw - 20, curWallH, '#bc4728');
+      // Pared lateral derecha en perspectiva 3D
+      PixelArt.rect(ctx, hx + hw, hy - curWallH - 6, 18, curWallH + 4, '#8c2f19');
+      // Líneas de mezcla de cemento entre ladrillos
+      for (let by = hy - 8; by > hy - curWallH; by -= 10) {
+        PixelArt.rect(ctx, hx + 10, by, hw - 20, 2, '#d9d9d9');
+      }
+      // Hueco de puerta y ventanas conforme sube el muro!
+      if (curWallH > 28) {
+        const doorH = Math.min(58, curWallH - 6);
+        PixelArt.rect(ctx, hx + 32, hy - doorH, 34, doorH, '#3d2c2e');
+      }
+      if (curWallH > 52) {
+        const winH = Math.min(34, curWallH - 46);
+        PixelArt.rect(ctx, hx + 108, hy - 44 - winH, 44, winH, '#8ecae6');
+      }
+    }
+    PixelArt.text(ctx, 'OBRA 90m² (TOCA P/ CONSTRUIR)', hx + hw / 2, hy + 15, 6, '#3d2612', 'center', null);
 
-    // Suegros y conos de visión
-    PixelArt.drawSuegro(ctx, 168, 132, true, this.suegroState, this.scanAngle1);
-    PixelArt.drawSuegro(ctx, 222, 126, false, this.suegroState, this.scanAngle2);
-    PixelArt.text(ctx, 'SUEGROS', 195, 96, 6, '#ffd43b', 'center');
+    // ---------------- ESCONDITE IZQUIERDO: CAMIÓN DE LADRILLOS Y CEMENTO ----------------
+    PixelArt.rect(ctx, 18, 224, 106, 56, '#1d3557'); // tolva del camión
+    PixelArt.rect(ctx, 96, 238, 32, 42, '#457b9d');  // cabina
+    PixelArt.rect(ctx, 26, 208, 36, 18, '#bc4728');  // ladrillos arriba
+    PixelArt.rect(ctx, 66, 210, 26, 16, '#adb5bd');  // bolsas cemento
+    PixelArt.rect(ctx, 32, 274, 20, 20, '#111');
+    PixelArt.rect(ctx, 96, 274, 20, 20, '#111');
+    PixelArt.panel(ctx, 18, 184, 108, 20, '#143622', '#38e54d');
+    PixelArt.text(ctx, 'ESCONDER + CARGAR', 72, 190, 5, '#baffc4', 'center');
 
-    // Sergio
+    // ---------------- ESCONDITE DERECHO + EASTER EGG DEL PROFE GARDIN EN 2.5D ----------------
+    PixelArt.drawEasterEggCouple(ctx, 565, 252, this.easterEggFound, this.timer);
+    if (this.chichaSplashOnProfe) {
+      PixelArt.rect(ctx, 562, 266, 26, 9, '#9c27b0');
+    }
+    // Arbusto grande 2.5D (sirve para esconderse en x >= 445 y oculta parcialmente a la pareja si no avanzas!)
+    PixelArt.rect(ctx, 442, 226, 72, 62, '#1b4332');
+    PixelArt.rect(ctx, 450, 214, 56, 18, '#2d6a4f');
+    PixelArt.text(ctx, 'ESCONDERSE', 478, 252, 5, '#baffc4', 'center');
+    if (!this.easterEggFound) {
+      PixelArt.rect(ctx, 514, 222, 112, 66, '#2d6a4f');
+      PixelArt.text(ctx, '¿ ♥ ?', 570, 245, 8, '#ff4d88', 'center');
+    }
+
+    // Perro guardián en el plano frontal
+    PixelArt.drawGuardDog(ctx, this.dogX, 282, this.timer * 8, this.dogVx < 0, this.dogBarkTimer > 1.5);
+
+    // Sergio en vista lateral 2.5D grande y nítida!
     const hidden = this.isSergioHidden();
-    const sergioState = this.carrying !== 'none' ? this.carrying : (hidden ? 'blueprint' : 'walk');
-    PixelArt.drawSergio(ctx, this.sergioX, this.sergioY, 1.7, sergioState, this.animFrame);
+    const pose = this.carrying !== 'none' ? this.carrying : (hidden ? 'blueprint' : 'walk');
+    PixelArt.drawSergio(ctx, this.sergioX, this.sergioY, 2.2, pose, this.animFrame);
     if (hidden) {
-      PixelArt.text(ctx, 'OCULTO', this.sergioX, this.sergioY - 38, 6, '#38e54d', 'center');
+      PixelArt.panel(ctx, this.sergioX - 28, this.sergioY - 50, 56, 16, '#143622', '#38e54d');
+      PixelArt.text(ctx, 'OCULTO', this.sergioX, this.sergioY - 46, 6, '#baffc4', 'center');
     }
 
     if (this.easterEggPopupTimer > 0) {
-      PixelArt.panel(ctx, 92, 68, 456, 62, '#2d081a', '#ff4d88');
-      PixelArt.text(ctx, '¡EASTER EGG: EL PROFE GARDIN Y TU "CASI NADA"!', 320, 79, 8, '#ffd43b', 'center');
-      PixelArt.text(ctx, '¡Toca ACCIÓN cerca a él para mancharlo de chicha', 320, 96, 6, '#ffffff', 'center');
-      PixelArt.text(ctx, 'o escapa abajo a la derecha (OPCIÓN E) con tu dinero!', 320, 110, 6, '#38e54d', 'center');
+      PixelArt.panel(ctx, 135, 76, 370, 44, '#2d081a', '#ff4d88');
+      PixelArt.text(ctx, '¡EASTER EGG: PROFE GARDIN BESANDO A TU CASI NADA!', 320, 88, 6, '#ffd43b', 'center');
+      PixelArt.text(ctx, '¡Toca ACCIÓN para mancharle los zapatos!', 320, 104, 6, '#ffffff', 'center');
     }
 
     this.popups.forEach((p) => PixelArt.text(ctx, p.text, p.x, p.y, 6, p.color, 'center'));
 
-    // ---------------- HUD GRÁFICO: PLANO PIXEL-ART + FAJOS DE DÓLARES ----------------
-    const totalProg = this.getTotalProgress();
+    // HUD Superior Gráfico
+    const totalProg = this.progress / 100;
     const usdLeft = Math.round((1 - totalProg) * 40500);
-
-    PixelArt.panel(ctx, 8, 4, 624, 48, '#141024', '#f5b942');
-    // Mini ícono de casa construyéndose ladrillo a ladrillo
-    PixelArt.rect(ctx, 20, 14, 34, 28, '#2b2345');
-    const houseH = Math.round(totalProg * 26);
-    PixelArt.rect(ctx, 22, 40 - houseH, 30, houseH, '#d45d37');
-    PixelArt.text(ctx, `${Math.floor(totalProg * 100)}%`, 64, 22, 9, '#ffd43b');
-
-    // Fajos gráficos de billetes verdes ($40,500 USD) que se van gastando en terreno ajeno!
-    PixelArt.text(ctx, 'AHORROS:', 126, 13, 6, '#baffc4');
-    const stacks = Math.ceil((1 - totalProg) * 5);
-    for (let s = 0; s < 5; s++) {
-      PixelArt.rect(ctx, 126 + s * 18, 25, 14, 16, s < stacks ? '#2b9348' : '#262338');
-      if (s < stacks) PixelArt.rect(ctx, 131 + s * 18, 25, 4, 16, '#b7e4c7');
-    }
-    PixelArt.text(ctx, `$${usdLeft.toLocaleString()}`, 224, 28, 8, '#38e54d');
-
+    PixelArt.panel(ctx, 8, 4, 624, 44, '#141024', '#f5b942');
+    PixelArt.text(ctx, `AVANCE CASA 2.5D: ${Math.floor(this.progress)}%`, 20, 18, 8, '#ffd43b');
+    PixelArt.text(ctx, `DÓLARES: $${usdLeft.toLocaleString()}`, 255, 18, 8, '#38e54d');
     PixelArt.text(
       ctx,
-      this.suegroState === 'watch' ? '¡¡SUEGROS MIRANDO!!' : (this.suegroState === 'warn' ? '¡ALERTA [?] ESCONDERSE!' : 'VIGILA AL PERRO Y [?]'),
-      475,
-      22,
-      7,
-      this.suegroState === 'watch' ? '#ff3b5c' : (this.suegroState === 'warn' ? '#ffd43b' : '#a5d8ff'),
+      this.suegroState === 'watch' ? '¡¡SUEGROS MIRANDO!!' : (this.suegroState === 'warn' ? '¡[?] ESCONDERSE!' : 'VÍA LIBRE'),
+      525,
+      18,
+      8,
+      this.suegroState === 'watch' ? '#ff3b5c' : (this.suegroState === 'warn' ? '#ffd43b' : '#6be2ff'),
       'center'
     );
   }
@@ -1930,7 +1794,7 @@ class FiguritasStage {
 }
 
 // ------------------------------------------------------------
-// ETAPA 5: PATEAR LA BOTELLA DE VIDRIO DE TRAGO + PEDIR S/ 20 EN DISCORD POR YAPE
+// ETAPA 5: PATEAR BOTELLA + PEDIRLE S/ 20 POR YAPE A JOSE FERNANDO VELASQUEZ GARCIA
 // ------------------------------------------------------------
 class BotellaDiscordStage {
   constructor(game) {
@@ -1950,15 +1814,22 @@ class BotellaDiscordStage {
     this.glassShards = [];
     this.transitionTimer = 0;
 
+    // Fase Discord exclusiva con JOSE FERNANDO VELASQUEZ GARCIA
     this.solesCollected = 0;
     this.targetSoles = 20;
-    this.timeLeft = 40;
-    this.channels = ['🔊 General', '🔊 Dota-Rank', '🔊 Valorant', '🔊 Trasnoche'];
+    this.timeLeft = 42;
+    this.channels = ['🔊 General', '🔊 Dota-2', '🔊 CS2-Perú', '🔊 Estudio'];
     this.selectedChannel = 0;
-    this.mutedPenalty = 0;
-
-    this.contacts = [];
-    this.spawnContacts();
+    this.joseChannel = 1; // Canal donde está conectado Jose Fernando!
+    this.joseMoveTimer = 2.8;
+    this.joseConvince = 0;
+    this.excuses = [
+      '"Aguanta mano estoy en Roshan..."',
+      '"Mi Yape está cargando..."',
+      '"Oe siempre me pides 20 lucas!"',
+      '"Ya mano última vez ah..."'
+    ];
+    this.currentExcuse = this.excuses[0];
 
     this.yapePopup = null;
     this.timer = 0;
@@ -1966,32 +1837,13 @@ class BotellaDiscordStage {
     this.shake = 0;
   }
 
-  spawnContacts() {
-    const names = ['CausaKevin', 'ElRicoPe', 'CholoPro', 'AdminTóxico', 'GorditoGG', 'MisioLuis'];
-    this.contacts = [0, 1, 2].map((slot) => this.makeContact(slot, names[(slot + Math.floor(Math.random() * 6)) % names.length]));
-  }
-
-  makeContact(slot, name) {
-    const isAdminTrap = Math.random() < 0.24;
-    return {
-      slot,
-      name: isAdminTrap ? 'MOD-SERVER' : name,
-      isTrap: isAdminTrap,
-      progress: 0,
-      life: 2.2 + Math.random() * 1.6,
-      online: true
-    };
-  }
-
   onKeyTap(code) {
     if (this.phase !== 'discord') return;
     if (code === 'ArrowUp' || code === 'KeyW') {
       this.selectedChannel = (this.selectedChannel + 3) % 4;
-      this.spawnContacts();
       window.audio.sfxSelect();
     } else if (code === 'ArrowDown' || code === 'KeyS') {
       this.selectedChannel = (this.selectedChannel + 1) % 4;
-      this.spawnContacts();
       window.audio.sfxSelect();
     }
   }
@@ -1999,7 +1851,7 @@ class BotellaDiscordStage {
   onAction(cx, cy) {
     if (this.phase === 'kick') {
       this.kickAnim = 0.35;
-      if (Math.abs(this.aimPos - 0.5) <= 0.14) {
+      if (Math.abs(this.aimPos - 0.5) <= 0.16) {
         window.audio.sfxGlassShatter();
         this.shake = 12;
         for (let i = 0; i < 28; i++) {
@@ -2012,80 +1864,59 @@ class BotellaDiscordStage {
           });
         }
         this.phase = 'shatter_msg';
-        this.transitionTimer = 2.6;
+        this.transitionTimer = 2.0;
       } else {
         window.audio.sfxBeatMiss();
-        this.popups.push({
-          x: 245,
-          y: 175,
-          text: '¡PATADA AL AIRE! ¡APUNTA AL VERDE!',
-          color: '#ffd43b',
-          life: 0.75
-        });
+        this.popups.push({ x: 265, y: 175, text: '¡APUNTA AL VERDE!', color: '#ffd43b', life: 0.7 });
       }
       return;
     }
 
     if (this.phase === 'shatter_msg') return;
 
-    if (this.mutedPenalty > 0) {
-      window.audio.sfxBeatMiss();
-      return;
-    }
-
-    if (typeof cx === 'number' && typeof cy === 'number' && cx < 185 && cy > 72 && cy < 290) {
-      const idx = Math.min(3, Math.max(0, Math.floor((cy - 82) / 46)));
-      this.selectedChannel = idx;
-      this.spawnContacts();
+    // Tocar un canal de voz directamente en la barra izquierda
+    if (typeof cx === 'number' && typeof cy === 'number' && cx < 205 && cy > 76 && cy < 290) {
+      this.selectedChannel = Math.min(3, Math.max(0, Math.floor((cy - 80) / 48)));
       window.audio.sfxSelect();
       return;
     }
 
-    let target = null;
-    if (typeof cx === 'number' && typeof cy === 'number' && cx >= 195) {
-      const slotClicked = Math.floor((cx - 198) / 142);
-      target = this.contacts.find((c) => c.slot === slotClicked && c.online);
-    }
-    if (!target) {
-      target = this.contacts.find((c) => c.online && !c.isTrap) || this.contacts.find((c) => c.online);
-    }
-
-    if (!target) {
-      this.popups.push({ x: 400, y: 265, text: '¡TODOS SE MUTEAN! ¡CAMBIA DE CANAL!', color: '#ff4d6d', life: 0.75 });
-      return;
-    }
-
-    if (target.isTrap) {
-      this.mutedPenalty = 2.0;
-      this.shake = 7;
-      window.audio.sfxAlert();
+    // ¿Estás en el mismo canal de voz donde está Jose Fernando Velasquez Garcia?
+    if (this.selectedChannel !== this.joseChannel) {
+      window.audio.sfxBeatMiss();
       this.popups.push({
         x: 410,
-        y: 130,
-        text: '¡EL MOD TE SILENCIÓ 2s POR MENDIGAR!',
-        color: '#ff3b5c',
-        life: 1.2
+        y: 195,
+        text: '¡JOSE FERNANDO SE FUE A OTRO CANAL! (MIRA EL PUNTO VERDE)',
+        color: '#ffd43b',
+        life: 0.9
       });
       return;
     }
 
-    target.progress += 36;
+    // ¡Rogarle a Jose Fernando Velasquez Garcia por el Yape!
+    this.joseConvince += 28;
     window.audio.sfxPocketPush();
-    if (target.progress >= 100) {
-      target.online = false;
-      const yapeAmount = 5;
-      this.solesCollected = Math.min(this.targetSoles, this.solesCollected + yapeAmount);
-      this.yapePopup = { amount: yapeAmount, sender: target.name, timer: 1.5 };
+    if (this.joseConvince >= 100) {
+      this.joseConvince = 0;
+      this.solesCollected = Math.min(this.targetSoles, this.solesCollected + 5);
+      this.yapePopup = { amount: 5, sender: 'Jose Fernando Velasquez Garcia', timer: 1.5 };
       window.audio.sfxYape();
 
       if (this.solesCollected >= this.targetSoles) {
         setTimeout(() => {
           if (this.game.state === 'playing') {
             this.game.completeStage(5, {
-              bonusText: '¡Rompiste la botella de un patadón pero lograste recolectar los S/ 20.00 por Yape en Discord!'
+              bonusText: '¡Jose Fernando Velasquez Garcia te yapeó los S/ 20.00 completos!'
             });
           }
-        }, 900);
+        }, 850);
+      } else {
+        // Jose Fernando se escapa a otro canal tras yapearte S/ 5!
+        this.joseChannel = (this.joseChannel + 1 + Math.floor(Math.random() * 3)) % 4;
+        this.joseMoveTimer = 2.6;
+        this.currentExcuse = this.excuses[Math.floor(this.solesCollected / 5) % this.excuses.length];
+        window.audio.sfxDiscordLeave();
       }
     }
   }
@@ -2096,10 +1927,10 @@ class BotellaDiscordStage {
     if (this.kickAnim > 0) this.kickAnim -= dt;
 
     if (this.phase === 'kick') {
-      this.aimPos += this.aimDir * 1.95 * dt;
+      this.aimPos += this.aimDir * 1.8 * dt;
       if (this.aimPos >= 1) { this.aimPos = 1; this.aimDir = -1; }
       if (this.aimPos <= 0) { this.aimPos = 0; this.aimDir = 1; }
-      this.bottleX += this.bottleDir * 55 * dt;
+      this.bottleX += this.bottleDir * 52 * dt;
       if (this.bottleX > 465 || this.bottleX < 390) this.bottleDir *= -1;
     } else if (this.phase === 'shatter_msg') {
       this.glassShards.forEach((s) => {
@@ -2108,32 +1939,26 @@ class BotellaDiscordStage {
         s.vy += 420 * dt;
       });
       this.transitionTimer -= dt;
-      if (this.transitionTimer <= 0) {
-        this.phase = 'discord';
-      }
+      if (this.transitionTimer <= 0) this.phase = 'discord';
     } else if (this.phase === 'discord') {
       this.timeLeft -= dt;
-      if (this.mutedPenalty > 0) this.mutedPenalty -= dt;
       if (this.yapePopup) {
         this.yapePopup.timer -= dt;
         if (this.yapePopup.timer <= 0) this.yapePopup = null;
       }
 
-      const names = ['CausaKevin', 'ElRicoPe', 'CholoPro', 'GorditoGG', 'Juancho23', 'PieroDota'];
-      this.contacts.forEach((c, idx) => {
-        c.life -= dt;
-        if (c.life <= 0) {
-          if (c.online && !c.isTrap && Math.random() < 0.4) {
-            window.audio.sfxDiscordLeave();
-          }
-          this.contacts[idx] = this.makeContact(idx, names[Math.floor(Math.random() * names.length)]);
-        }
-      });
+      // Jose Fernando cambia de canal cada pocos segundos para esquivar el préstamo!
+      this.joseMoveTimer -= dt;
+      if (this.joseMoveTimer <= 0) {
+        this.joseMoveTimer = 2.9 + Math.random() * 1.2;
+        this.joseChannel = (this.joseChannel + 1 + Math.floor(Math.random() * 3)) % 4;
+        window.audio.sfxDiscordLeave();
+      }
 
       if (this.timeLeft <= 0 && this.solesCollected < this.targetSoles) {
         this.game.triggerGameOver(
-          `¡SOLO JUNTASTE S/ ${this.solesCollected} DE S/ 20 Y TU AMIGO TE COBRÓ LA BOTELLA!`,
-          'Toca rápido sobre los amigos con aro VERDE en Discord, evita al MOD ROJO y cambia de canal de voz si se desconectan.'
+          '¡NO COMPLETASTE LOS S/ 20 DE YAPE!',
+          'Sigue el punto VERDE de Jose Fernando Velasquez Garcia en los canales y toca rápido ACCIÓN.'
         );
       }
     }
@@ -2155,95 +1980,85 @@ class BotellaDiscordStage {
       PixelArt.rect(ctx, 0, 0, this.W, 270, '#19142b');
       PixelArt.rect(ctx, 0, 270, this.W, 90, '#322a47');
 
-      PixelArt.panel(ctx, 90, 14, 460, 44, '#24153d', '#f5b942');
-      PixelArt.text(ctx, 'PARTE 1: ¡PATÉALE LA BOTELLA DE TRAGO A TU AMIGO!', 320, 28, 8, '#ffd43b', 'center');
+      PixelArt.panel(ctx, 115, 14, 410, 38, '#24153d', '#f5b942');
+      PixelArt.text(ctx, '¡PATÉALE LA BOTELLA DE VIDRIO A TU AMIGO!', 320, 28, 8, '#ffd43b', 'center');
 
       PixelArt.rect(ctx, 488, 206, 26, 40, '#e63946');
       PixelArt.rect(ctx, 492, 186, 18, 20, '#d99b72');
       PixelArt.rect(ctx, 490, 181, 22, 6, '#141418');
       PixelArt.rect(ctx, 490, 246, 22, 24, '#1d3557');
-      PixelArt.text(ctx, '"¡MI TRAGO FINO DE S/20!"', 495, 166, 6, '#a5d8ff', 'center');
 
       PixelArt.rect(ctx, this.bottleX - 24, 248, 48, 24, '#bc6c25');
       if (this.phase === 'kick') {
         PixelArt.drawGlassBottle(ctx, this.bottleX, 234, 2.4);
+        PixelArt.panel(ctx, 175, 86, 290, 48, '#141024', '#38e54d');
+        PixelArt.rect(ctx, 195, 106, 250, 14, '#2b2347');
+        PixelArt.rect(ctx, 195 + 250 * 0.34, 104, 250 * 0.32, 18, '#38e54d');
+        PixelArt.rect(ctx, 195 + this.aimPos * 244, 101, 6, 24, '#ffffff');
       } else {
         this.glassShards.forEach((s) => PixelArt.rect(ctx, s.x, s.y, 6, 6, s.col));
+        PixelArt.panel(ctx, 130, 92, 380, 52, '#3d0814', '#ff3b5c');
+        PixelArt.text(ctx, '¡¡CRASH!! "¡ME DEBES 20 SOLES!"', 320, 106, 9, '#ffd43b', 'center');
+        PixelArt.text(ctx, 'Llamando a Jose Fernando en Discord...', 320, 126, 7, '#00f5d4', 'center');
       }
 
       const sergioKickX = this.kickAnim > 0 ? this.bottleX - 42 : 240;
-      PixelArt.drawSergio(ctx, sergioKickX, 240, 2.5, this.kickAnim > 0 ? 'tackle' : 'run', this.timer * 8);
-
-      if (this.phase === 'kick') {
-        PixelArt.panel(ctx, 165, 86, 310, 52, '#141024', '#38e54d');
-        PixelArt.text(ctx, 'PRECISIÓN DEL PATADÓN:', 320, 95, 7, '#ffffff', 'center');
-        PixelArt.rect(ctx, 185, 112, 270, 14, '#2b2347');
-        PixelArt.rect(ctx, 185 + 270 * 0.36, 110, 270 * 0.28, 18, '#38e54d');
-        PixelArt.rect(ctx, 185 + this.aimPos * 264, 107, 6, 24, '#ffffff');
-      } else {
-        PixelArt.panel(ctx, 95, 86, 450, 74, '#3d0814', '#ff3b5c');
-        PixelArt.text(ctx, '¡¡CRASH!! ¡ROMPISTE LA BOTELLA DE VIDRIO!', 320, 98, 9, '#ffd43b', 'center');
-        PixelArt.text(ctx, 'TU PATA: "¡OE SERGIO PÁGAME MIS 20 SOLES YA!"', 320, 120, 7, '#ffffff', 'center');
-        PixelArt.text(ctx, 'Entrando a DISCORD a pedir YAPE de emergencia...', 320, 140, 7, '#00f5d4', 'center');
-      }
+      PixelArt.drawSergio(ctx, sergioKickX, 240, 2.5, this.kickAnim > 0 ? 'kick' : 'run', this.timer * 8);
     } else {
+      // DISCORD DEDICADO A JOSE FERNANDO VELASQUEZ GARCIA
       PixelArt.rect(ctx, 0, 0, this.W, this.H, '#1e1f22');
-      PixelArt.rect(ctx, 0, 52, 182, this.H - 52, '#2b2d31');
-      PixelArt.rect(ctx, 182, 52, this.W - 182, this.H - 52, '#313338');
+      PixelArt.rect(ctx, 0, 52, 204, this.H - 52, '#2b2d31');
+      PixelArt.rect(ctx, 204, 52, this.W - 204, this.H - 52, '#313338');
 
       PixelArt.panel(ctx, 6, 4, 628, 44, '#4a154b', '#00f5d4');
-      PixelArt.text(ctx, 'DISCORD + YAPE:', 18, 18, 8, '#00f5d4');
-      PixelArt.text(ctx, `S/ ${this.solesCollected.toFixed(2)} / S/ 20.00`, 166, 16, 10, '#ffffff');
-      PixelArt.text(ctx, `FURIA AMIGO: ${Math.ceil(this.timeLeft)}s`, 452, 18, 8, this.timeLeft < 10 ? '#ff3b5c' : '#ffd43b');
+      PixelArt.text(ctx, `YAPE: S/ ${this.solesCollected.toFixed(2)} / S/ 20.00`, 20, 18, 9, '#00f5d4');
+      PixelArt.text(ctx, `TIEMPO: ${Math.ceil(this.timeLeft)}s`, 495, 18, 9, this.timeLeft < 10 ? '#ff3b5c' : '#ffd43b');
 
-      PixelArt.text(ctx, 'CANALES DE VOZ', 16, 62, 7, '#949ba4', 'left', null);
+      PixelArt.text(ctx, 'BUSCA A JOSE FERNANDO:', 12, 62, 6, '#b5bac1', 'left', null);
       this.channels.forEach((ch, idx) => {
         const active = idx === this.selectedChannel;
-        const cy = 82 + idx * 46;
-        PixelArt.rect(ctx, 10, cy, 162, 38, active ? '#404249' : '#232428');
-        if (active) PixelArt.rect(ctx, 10, cy, 4, 38, '#5865f2');
-        PixelArt.text(ctx, ch, 22, cy + 14, 7, active ? '#ffffff' : '#949ba4', 'left', null);
-      });
-      PixelArt.text(ctx, '[W/S o TOCA CANAL]', 91, 276, 6, '#ffd43b', 'center');
-
-      this.contacts.forEach((c, idx) => {
-        const cardX = 198 + idx * 142;
-        const cardY = 82;
-        const borderCol = !c.online ? '#4e5058' : (c.isTrap ? '#ff3b5c' : '#23a55a');
-
-        PixelArt.panel(ctx, cardX, cardY, 132, 168, '#111214', borderCol);
-        PixelArt.rect(ctx, cardX + 38, cardY + 18, 56, 56, borderCol);
-        PixelArt.rect(ctx, cardX + 42, cardY + 22, 48, 48, c.isTrap ? '#590d22' : '#5865f2');
-        PixelArt.rect(ctx, cardX + 54, cardY + 34, 24, 22, '#e0ac8b');
-        PixelArt.rect(ctx, cardX + 58, cardY + 40, 5, 5, '#111');
-        PixelArt.rect(ctx, cardX + 69, cardY + 40, 5, 5, '#111');
-
-        PixelArt.text(ctx, c.name, cardX + 66, cardY + 84, 7, '#ffffff', 'center');
-
-        if (!c.online) {
-          PixelArt.text(ctx, '¡TE YAPEÓ S/5!', cardX + 66, cardY + 114, 6, '#00f5d4', 'center');
-        } else if (c.isTrap) {
-          PixelArt.text(ctx, '🚫 NO PEDIR', cardX + 66, cardY + 108, 6, '#ff4d6d', 'center');
-          PixelArt.text(ctx, '(TE MUTEA)', cardX + 66, cardY + 124, 6, '#ff4d6d', 'center');
-        } else {
-          PixelArt.text(ctx, '¡TOCA RÁPIDO!', cardX + 66, cardY + 104, 6, '#38e54d', 'center');
-          PixelArt.rect(ctx, cardX + 16, cardY + 122, 100, 12, '#2b2d31');
-          PixelArt.rect(ctx, cardX + 16, cardY + 122, Math.round(c.progress), 12, '#9b5de5');
-          PixelArt.text(ctx, `Se va en ${c.life.toFixed(1)}s`, cardX + 66, cardY + 142, 6, '#adb5bd', 'center', null);
+        const hasJose = idx === this.joseChannel;
+        const cy = 80 + idx * 48;
+        PixelArt.rect(ctx, 10, cy, 184, 40, active ? '#404249' : '#232428');
+        if (active) PixelArt.rect(ctx, 10, cy, 4, 40, '#5865f2');
+        PixelArt.text(ctx, ch, 20, cy + 15, 7, active ? '#ffffff' : '#949ba4', 'left', null);
+        if (hasJose) {
+          PixelArt.rect(ctx, 152, cy + 12, 34, 16, '#23a55a');
+          PixelArt.text(ctx, 'AQUÍ', 169, cy + 16, 6, '#ffffff', 'center', null);
         }
       });
+      PixelArt.text(ctx, '[W/S o TOCA CANAL]', 102, 286, 6, '#ffd43b', 'center');
 
-      PixelArt.rect(ctx, 198, 266, 424, 78, '#232428');
-      PixelArt.drawSergio(ctx, 226, 308, 1.6, 'idle', this.timer * 5);
-      if (this.mutedPenalty > 0) {
-        PixelArt.text(ctx, `🔇 SERVIDOR MUTEADO (${this.mutedPenalty.toFixed(1)}s)...`, 260, 298, 8, '#ff3b5c');
+      // Sala principal con el perfil grande de JOSE FERNANDO VELASQUEZ GARCIA
+      if (this.selectedChannel === this.joseChannel) {
+        PixelArt.panel(ctx, 232, 70, 380, 190, '#111214', '#23a55a');
+        // Avatar con aro verde brillante hablando
+        PixelArt.rect(ctx, 388, 84, 68, 68, '#23a55a');
+        PixelArt.rect(ctx, 393, 89, 58, 58, '#5865f2');
+        PixelArt.rect(ctx, 408, 102, 28, 26, '#e0ac8b');
+        PixelArt.rect(ctx, 406, 96, 32, 8, '#1b1d21');
+        PixelArt.rect(ctx, 413, 110, 6, 5, '#111');
+        PixelArt.rect(ctx, 425, 110, 6, 5, '#111');
+
+        PixelArt.text(ctx, 'JOSE FERNANDO VELASQUEZ GARCIA', 422, 162, 7, '#ffffff', 'center');
+        PixelArt.text(ctx, this.currentExcuse, 422, 180, 6, '#ffd43b', 'center');
+
+        // Barra grande para rogarle el Yape
+        PixelArt.rect(ctx, 272, 202, 300, 18, '#2b2d31');
+        PixelArt.rect(ctx, 272, 202, Math.round(this.joseConvince * 3), 18, '#9b5de5');
+        PixelArt.text(ctx, '¡TOCA ACCIÓN RÁPIDO PARA QUE TE YAPEE!', 422, 230, 6, '#38e54d', 'center');
       } else {
-        PixelArt.text(ctx, 'Sergio: "Manito préstame 5 luquitas por Yape', 258, 286, 7, '#ffffff', 'left', null);
-        PixelArt.text(ctx, 'que rompí el trago de un patadón porfaaa 🙏"', 258, 306, 7, '#00f5d4', 'left', null);
+        PixelArt.panel(ctx, 232, 100, 380, 120, '#18191c', '#ff4d6d');
+        PixelArt.text(ctx, 'CANAL VACÍO...', 422, 134, 9, '#949ba4', 'center');
+        PixelArt.text(ctx, '¡Jose Fernando saltó al canal marcado en VERDE!', 422, 164, 6, '#ffd43b', 'center');
       }
 
+      PixelArt.rect(ctx, 220, 274, 404, 70, '#232428');
+      PixelArt.drawSergio(ctx, 248, 314, 1.6, 'idle', this.timer * 5);
+      PixelArt.text(ctx, '"Oe Jose Fernando yapéame 20 soles porfaaa 🙏"', 280, 304, 6, '#00f5d4', 'left', null);
+
       if (this.yapePopup) {
-        PixelArt.drawYapeCard(ctx, 320, 152, this.yapePopup.amount, this.yapePopup.sender);
+        PixelArt.drawYapeCard(ctx, 335, 135, this.yapePopup.amount, 'Jose Fernando Velasquez');
       }
     }
 
@@ -2253,7 +2068,7 @@ class BotellaDiscordStage {
 }
 
 // ------------------------------------------------------------
-// ETAPA 6: ALQUILER DE BANQUITOS DE PLÁSTICO NEGROS (FIESTA / POLLADA)
+// ETAPA 6: ALQUILER DE BANQUITOS NEGROS EN LA COLA DEL BANCO DE LA NACIÓN
 // ------------------------------------------------------------
 class SillasStage {
   constructor(game) {
@@ -2264,189 +2079,135 @@ class SillasStage {
   }
 
   reset() {
-    this.sergioX = 115;
-    this.sergioY = 215;
-    this.stackedStools = 0;
-    this.maxStack = 4;
-    this.wobble = 0;
-
+    this.sergioX = 92;
+    this.sergioY = 290;
+    this.carried = 4; // Lleva hasta 4 banquitos redondos negros
     this.money = 0;
-    this.targetMoney = 120;
-    this.timeLeft = 52;
+    this.targetMoney = 105; // S/ 105 (7 alquileres de S/ 15)
+    this.timeLeft = 48;
 
-    this.tables = [
-      { x: 265, y: 125, need: 2, timer: 11 },
-      { x: 475, y: 125, need: 3, timer: 14 },
-      { x: 265, y: 272, need: 1, timer: 9 },
-      { x: 475, y: 272, need: 2, timer: 12 }
-    ];
+    // 5 Personas haciendo cola afuera del Banco de la Nación!
+    this.queueSlots = [180, 265, 350, 435, 520].map((qx, i) => ({
+      x: qx,
+      state: i % 2 === 0 ? 'want_stool' : 'standing', // 'standing' | 'want_stool' | 'seated' | 'stool_left'
+      timer: 2.0 + i * 1.1,
+      shirt: ['#3a86ff', '#e63946', '#2a9d8f', '#8338ec', '#fb8500'][i]
+    }));
 
-    this.thiefGuest = null;
-    this.thiefTimer = 6.5;
-
-    this.mouseTarget = null;
+    this.mouseTargetX = null;
     this.timer = 0;
     this.animFrame = 0;
     this.popups = [];
-    this.shake = 0;
+  }
+
+  interactNearest() {
+    // 1. Si pasa junto a un banquito dejado en el piso -> recogerlo!
+    for (const slot of this.queueSlots) {
+      if (slot.state === 'stool_left' && Math.abs(this.sergioX - slot.x) < 42) {
+        slot.state = 'standing';
+        slot.timer = 2.5 + Math.random() * 2.5;
+        this.carried = Math.min(4, this.carried + 1);
+        window.audio.sfxPickup();
+        this.popups.push({ x: slot.x, y: 215, text: '¡BANQUITO RECUPERADO!', color: '#6be2ff', life: 0.8 });
+        return true;
+      }
+    }
+
+    // 2. Si está junto a alguien cansado en la cola del Banco de la Nación -> alquilarle banquito negro!
+    for (const slot of this.queueSlots) {
+      if (slot.state === 'want_stool' && Math.abs(this.sergioX - slot.x) < 44) {
+        if (this.carried <= 0) {
+          this.popups.push({ x: this.sergioX, y: 225, text: '¡RECARGA BANQUITOS A LA IZQ!', color: '#ffd43b', life: 0.8 });
+          return true;
+        }
+        this.carried--;
+        slot.state = 'seated';
+        slot.timer = 5.5 + Math.random() * 2.5;
+        this.money = Math.min(this.targetMoney, this.money + 15);
+        window.audio.sfxYape();
+        this.popups.push({ x: slot.x, y: 205, text: '+S/ 15 ALQUILER!', color: '#38e54d', life: 0.9 });
+        return true;
+      }
+    }
+    return false;
   }
 
   onAction(cx, cy) {
-    if (this.thiefGuest && Math.hypot(this.sergioX - this.thiefGuest.x, this.sergioY - this.thiefGuest.y) < 56) {
-      window.audio.sfxTackle();
-      this.money = Math.min(this.targetMoney, this.money + 15);
-      this.popups.push({
-        x: this.thiefGuest.x,
-        y: this.thiefGuest.y - 34,
-        text: '¡BANQUITO NEGRO RECUPERADO! +S/15',
-        color: '#38e54d',
-        life: 1.1
-      });
-      this.thiefGuest = null;
-      return;
-    }
+    if (this.interactNearest()) return;
 
-    if (this.wobble > 0.25) {
-      this.wobble = Math.max(0, this.wobble - 0.45);
-      window.audio.sfxPocketPush();
-    }
-
-    if (Math.hypot(this.sergioX - 68, this.sergioY - 210) < 58) {
-      if (this.stackedStools < this.maxStack) {
-        this.stackedStools++;
-        window.audio.sfxPickup();
-        this.popups.push({
-          x: 78,
-          y: 165,
-          text: `TORRE: ${this.stackedStools}/${this.maxStack} BANQUITOS`,
-          color: '#ffd43b',
-          life: 0.7
-        });
-        return;
-      }
-    }
-
-    for (const tb of this.tables) {
-      if (tb.need > 0 && this.stackedStools > 0 && Math.hypot(this.sergioX - tb.x, this.sergioY - tb.y) < 66) {
-        const delivered = Math.min(tb.need, this.stackedStools);
-        tb.need -= delivered;
-        this.stackedStools -= delivered;
-        const earned = delivered * 10;
-        this.money = Math.min(this.targetMoney, this.money + earned);
-        window.audio.sfxYape();
-        this.popups.push({
-          x: tb.x,
-          y: tb.y - 36,
-          text: `+S/${earned} ALQUILER!`,
-          color: '#38e54d',
-          life: 0.9
-        });
-        if (tb.need === 0) {
-          tb.timer = 3.2;
-        }
-        return;
-      }
-    }
-
-    if (typeof cx === 'number' && typeof cy === 'number' && cy > 56) {
-      this.mouseTarget = { x: cx, y: cy };
+    // En celular o PC: tocar sobre una persona de la cola lleva a Sergio directo hacia ella!
+    if (typeof cx === 'number' && typeof cy === 'number' && cy > 70) {
+      this.mouseTargetX = cx;
     }
   }
 
   update(dt, input) {
     this.timer += dt;
     this.timeLeft -= dt;
-    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 18);
 
-    const speed = 158 - this.stackedStools * 14;
     let vx = 0;
-    let vy = 0;
     if (input.left) vx -= 1;
     if (input.right) vx += 1;
-    if (input.up) vy -= 1;
-    if (input.down) vy += 1;
 
-    let moving = false;
-    if (vx !== 0 || vy !== 0) {
-      this.mouseTarget = null;
-      const len = Math.hypot(vx, vy);
-      this.sergioX += (vx / len) * speed * dt;
-      this.sergioY += (vy / len) * speed * dt;
-      moving = true;
-    } else if (this.mouseTarget) {
-      const dx = this.mouseTarget.x - this.sergioX;
-      const dy = this.mouseTarget.y - this.sergioY;
-      const d = Math.hypot(dx, dy);
-      if (d > 7) {
-        this.sergioX += (dx / d) * speed * dt;
-        this.sergioY += (dy / d) * speed * dt;
-        moving = true;
-      } else {
-        this.mouseTarget = null;
-      }
-    }
-
-    if (moving) {
+    const speed = 185;
+    if (vx !== 0) {
+      this.mouseTargetX = null;
+      this.sergioX += vx * speed * dt;
       this.animFrame += dt * 11;
-      if (this.stackedStools >= 3) {
-        this.wobble += (this.stackedStools === 4 ? 0.55 : 0.32) * dt;
-        if (this.wobble >= 1.0) {
-          this.wobble = 0;
-          this.stackedStools = 1;
-          this.shake = 7;
-          window.audio.sfxBump();
-          this.popups.push({
-            x: this.sergioX,
-            y: this.sergioY - 48,
-            text: '¡SE CAYÓ LA TORRE DE BANQUITOS!',
-            color: '#ff4d6d',
-            life: 1.0
-          });
-        }
+    } else if (this.mouseTargetX !== null) {
+      const dx = this.mouseTargetX - this.sergioX;
+      if (Math.abs(dx) > 8) {
+        this.sergioX += Math.sign(dx) * speed * dt;
+        this.animFrame += dt * 11;
+      } else {
+        this.mouseTargetX = null;
+        this.interactNearest();
       }
-    } else {
-      this.wobble = Math.max(0, this.wobble - 0.5 * dt);
     }
 
-    this.sergioX = Math.max(32, Math.min(this.W - 30, this.sergioX));
-    this.sergioY = Math.max(78, Math.min(this.H - 22, this.sergioY));
+    this.sergioX = Math.max(42, Math.min(this.W - 42, this.sergioX));
 
-    if (this.stackedStools === 0 && Math.hypot(this.sergioX - 68, this.sergioY - 210) < 38) {
-      this.stackedStools = 2;
+    // Recarga automática al pasar por su puesto de banquitos a la izquierda!
+    if (this.carried < 4 && this.sergioX <= 86) {
+      this.carried = 4;
       window.audio.sfxPickup();
+      this.popups.push({ x: 75, y: 225, text: '¡4 BANQUITOS LISTOS!', color: '#ffd43b', life: 0.7 });
     }
 
-    this.tables.forEach((tb) => {
-      tb.timer -= dt;
-      if (tb.need === 0 && tb.timer <= 0) {
-        tb.need = 1 + Math.floor(Math.random() * 3);
-        tb.timer = 10 + Math.random() * 4;
-      } else if (tb.need > 0 && tb.timer <= 0) {
-        this.money = Math.max(0, this.money - 10);
-        tb.need = 1 + Math.floor(Math.random() * 3);
-        tb.timer = 11;
-        window.audio.sfxBeatMiss();
-        this.popups.push({ x: tb.x, y: tb.y - 34, text: '¡MESA ENOJADA! -S/10', color: '#ff4d6d', life: 0.9 });
+    // También recoge automáticamente banquitos sueltos en la vereda al pasar encima!
+    this.queueSlots.forEach((slot) => {
+      if (slot.state === 'stool_left' && Math.abs(this.sergioX - slot.x) < 26 && this.carried < 4) {
+        slot.state = 'standing';
+        slot.timer = 2.5 + Math.random() * 2;
+        this.carried++;
+        window.audio.sfxPickup();
+        this.popups.push({ x: slot.x, y: 220, text: '¡RECOGER OK!', color: '#6be2ff', life: 0.65 });
       }
     });
 
-    this.thiefTimer -= dt;
-    if (!this.thiefGuest && this.thiefTimer <= 0) {
-      this.thiefTimer = 8.0 + Math.random() * 3.0;
-      this.thiefGuest = { x: 340, y: 195 };
-      window.audio.sfxAlert();
-      this.popups.push({ x: 380, y: 155, text: '¡VECINO SE LLEVA TU BANQUITO NEGRO!', color: '#ffd43b', life: 1.2 });
-    }
-
-    if (this.thiefGuest) {
-      this.thiefGuest.x += 58 * dt;
-      if (this.thiefGuest.x > this.W - 18) {
-        this.thiefGuest = null;
-        this.money = Math.max(0, this.money - 20);
-        window.audio.sfxLose();
-        this.popups.push({ x: 540, y: 190, text: '¡SE ROBARON EL BANQUITO! -S/20', color: '#ff3b5c', life: 1.2 });
+    // Dinámica clara de la Cola del Banco de la Nación
+    this.queueSlots.forEach((slot) => {
+      slot.timer -= dt;
+      if (slot.state === 'standing' && slot.timer <= 0) {
+        slot.state = 'want_stool';
+        slot.timer = 7.5; // Tiempo que aguanta pidiendo silla
+      } else if (slot.state === 'want_stool' && slot.timer <= 0) {
+        slot.state = 'standing';
+        slot.timer = 3.0;
+        this.popups.push({ x: slot.x, y: 210, text: '¡SE CANSÓ DE ESPERAR!', color: '#ff4d6d', life: 0.8 });
+      } else if (slot.state === 'seated' && slot.timer <= 0) {
+        // ¡Avanzó la ventanilla! El cliente entra y deja tu banquito negro en el suelo (recógelo antes que se lo lleven!)
+        slot.state = 'stool_left';
+        slot.timer = 5.5;
+      } else if (slot.state === 'stool_left' && slot.timer <= 0) {
+        // ¡Un vivo se llevó tu banquito descuidado!
+        slot.state = 'standing';
+        slot.timer = 2.5;
+        this.money = Math.max(0, this.money - 15);
+        window.audio.sfxBeatMiss();
+        this.popups.push({ x: slot.x, y: 210, text: '¡SE LLEVARON TU BANQUITO! -S/15', color: '#ff3b5c', life: 1.0 });
       }
-    }
+    });
 
     for (let i = this.popups.length - 1; i >= 0; i--) {
       this.popups[i].y -= 24 * dt;
@@ -2456,82 +2217,97 @@ class SillasStage {
 
     if (this.money >= this.targetMoney) {
       this.game.completeStage(6, {
-        bonusText: '¡Hiciste S/ 120 alquilando tus banquitos redondos de plástico negro sin dejar que los vecinos se los roben!'
+        bonusText: '¡Forraste S/ 105 alquilando banquitos negros en la cola del Banco de la Nación!'
       });
       return;
     }
 
     if (this.timeLeft <= 0) {
       this.game.triggerGameOver(
-        `¡SE ACABÓ LA FIESTA Y SOLO RECAUDASTE S/ ${this.money} DE S/ ${this.targetMoney}!`,
-        'Recoge banquitos negros a la izquierda, entrégalos rápido con ACCIÓN en las mesas y atrapa al vecino que se los lleva.'
+        '¡CERRÓ EL BANCO DE LA NACIÓN!',
+        'Camina hacia la gente que pide silla (+S/15) y recoge los banquitos vacíos antes que parpadeen y se pierdan.'
       );
     }
   }
 
   render(ctx) {
-    ctx.save();
-    if (this.shake > 0) {
-      ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+    // Sol abrazador y fachada icónica del BANCO DE LA NACIÓN
+    PixelArt.rect(ctx, 0, 48, this.W, 192, '#74c0fc');
+    PixelArt.rect(ctx, 565, 64, 34, 34, '#ffd43b'); // solazo
+
+    // Edificio del Banco de la Nación
+    PixelArt.rect(ctx, 132, 74, 486, 170, '#e9ecef');
+    PixelArt.rect(ctx, 132, 74, 486, 34, '#d62828'); // franja roja clásica BN
+    PixelArt.rect(ctx, 132, 108, 486, 6, '#343a40');
+    PixelArt.text(ctx, 'BANCO DE LA NACIÓN', 375, 86, 11, '#ffffff', 'center', '#590a1b');
+
+    // Ventanillas y puerta del banco a la derecha
+    PixelArt.rect(ctx, 165, 132, 110, 56, '#a8dadc');
+    PixelArt.rect(ctx, 315, 132, 110, 56, '#a8dadc');
+    PixelArt.rect(ctx, 535, 146, 64, 98, '#1d3557'); // entrada principal
+    PixelArt.text(ctx, 'CAJA', 567, 132, 7, '#1d3557', 'center', null);
+
+    // Vereda ancha para la cola y pista abajo
+    PixelArt.rect(ctx, 0, 244, this.W, 74, '#adb5bd');
+    PixelArt.rect(ctx, 0, 318, this.W, 42, '#343a40');
+    PixelArt.rect(ctx, 0, 314, this.W, 5, '#ffd43b');
+
+    // Puesto izquierdo de Banquitos de Plástico Negros de Sergio
+    PixelArt.panel(ctx, 12, 186, 98, 72, '#1b1f2a', '#ffd43b');
+    PixelArt.text(ctx, 'TUS SILLAS', 61, 194, 6, '#ffd43b', 'center');
+    for (let s = 0; s < 3; s++) {
+      PixelArt.drawBlackPlasticStool(ctx, 44, 240 - s * 11, 1.35);
+      PixelArt.drawBlackPlasticStool(ctx, 78, 240 - s * 11, 1.35);
     }
 
-    PixelArt.rect(ctx, 0, 52, this.W, this.H - 52, '#5c6370');
-    for (let gx = 20; gx < this.W; gx += 36) {
-      PixelArt.rect(ctx, gx, 54, 16, 10, gx % 72 === 0 ? '#ff3b5c' : '#ffd43b');
-    }
+    // Dibujar a las 5 personas en la Cola del Banco de la Nación
+    this.queueSlots.forEach((slot) => {
+      const qx = slot.x;
+      const qy = 258;
 
-    PixelArt.rect(ctx, 612, 155, 28, 90, '#2b2d42');
-    PixelArt.text(ctx, 'CALLE', 606, 142, 6, '#ff6b8b', 'right');
-
-    PixelArt.panel(ctx, 14, 138, 108, 144, '#1b1f2a', '#ffd43b');
-    PixelArt.text(ctx, 'ALMACÉN', 68, 147, 7, '#ffd43b', 'center');
-    for (let s = 0; s < 4; s++) {
-      PixelArt.drawBlackPlasticStool(ctx, 48, 242 - s * 14, 1.55);
-      PixelArt.drawBlackPlasticStool(ctx, 88, 242 - s * 14, 1.55);
-    }
-    PixelArt.text(ctx, 'TOCA P/ CARGAR', 68, 266, 5, '#baffc4', 'center');
-
-    this.tables.forEach((tb) => {
-      PixelArt.rect(ctx, tb.x - 36, tb.y - 22, 72, 44, '#e0fbfc');
-      PixelArt.rect(ctx, tb.x - 32, tb.y - 18, 64, 36, '#3d5a80');
-
-      PixelArt.drawBlackPlasticStool(ctx, tb.x - 48, tb.y, 1.25);
-      PixelArt.drawBlackPlasticStool(ctx, tb.x + 48, tb.y, 1.25);
-
-      if (tb.need > 0) {
-        const urgent = tb.timer < 4;
-        PixelArt.panel(ctx, tb.x - 42, tb.y - 52, 84, 28, urgent ? '#420916' : '#161129', urgent ? '#ff3b5c' : '#38e54d');
-        PixelArt.drawBlackPlasticStool(ctx, tb.x - 20, tb.y - 37, 0.9);
-        PixelArt.text(ctx, `x${tb.need} (${Math.ceil(tb.timer)}s)`, tb.x + 12, tb.y - 42, 6, '#ffffff', 'center');
+      if (slot.state === 'stool_left') {
+        // Banquito negro solito en la vereda parpadeando para que lo recojas!
+        if (Math.floor(this.timer * 10) % 2 === 0 || slot.timer > 2.2) {
+          PixelArt.drawBlackPlasticStool(ctx, qx, qy + 8, 1.7);
+        }
+        PixelArt.panel(ctx, qx - 38, qy - 36, 76, 20, '#102542', '#6be2ff');
+        PixelArt.text(ctx, '¡RECOGER!', qx, qy - 30, 6, '#ffffff', 'center');
       } else {
-        PixelArt.text(ctx, '¡SERVIDOS!', tb.x, tb.y - 34, 6, '#38e54d', 'center');
+        // Si está sentado, dibujar el banquito negro debajo de la persona!
+        const sitOffset = slot.state === 'seated' ? 8 : 0;
+        if (slot.state === 'seated') {
+          PixelArt.drawBlackPlasticStool(ctx, qx, qy + 10, 1.65);
+        }
+        // Persona en la cola mirando hacia la puerta del banco (derecha)
+        PixelArt.rect(ctx, qx - 7, qy - 4 + sitOffset, 14, 16 - sitOffset * 0.5, '#2b2d42'); // pantalón
+        PixelArt.rect(ctx, qx - 9, qy - 24 + sitOffset, 18, 20, slot.shirt);
+        PixelArt.rect(ctx, qx - 7, qy - 38 + sitOffset, 14, 14, '#e0ac8b');
+        PixelArt.rect(ctx, qx - 8, qy - 42 + sitOffset, 16, 5, '#343a40');
+
+        if (slot.state === 'want_stool') {
+          PixelArt.panel(ctx, qx - 38, qy - 74, 76, 28, '#143622', '#38e54d');
+          PixelArt.drawBlackPlasticStool(ctx, qx - 20, qy - 59, 0.9);
+          PixelArt.text(ctx, '+S/15', qx + 12, qy - 64, 7, '#baffc4', 'center');
+        } else if (slot.state === 'seated') {
+          PixelArt.text(ctx, '😌', qx, qy - 56 + sitOffset, 8, '#ffffff', 'center');
+        }
       }
     });
 
-    if (this.thiefGuest) {
-      const tx = this.thiefGuest.x;
-      const ty = this.thiefGuest.y;
-      PixelArt.drawThief(ctx, tx, ty, this.timer * 10, true);
-      PixelArt.drawBlackPlasticStool(ctx, tx + 16, ty - 8, 1.45);
-      PixelArt.panel(ctx, tx - 56, ty - 44, 112, 18, '#3b0008', '#ff3b5c');
-      PixelArt.text(ctx, '¡ATRÁPALO CON ACCIÓN!', tx, ty - 39, 5, '#ffd43b', 'center');
-    }
-
-    PixelArt.drawSergio(ctx, this.sergioX, this.sergioY, 1.9, 'walk', this.animFrame);
-    for (let i = 0; i < this.stackedStools; i++) {
-      const sway = Math.sin(this.timer * 12) * this.wobble * (i + 1) * 4;
-      PixelArt.drawBlackPlasticStool(ctx, this.sergioX + 16 + sway, this.sergioY - 8 - i * 13, 1.45);
+    // Sergio caminando por el frente de la cola con sus banquitos negros en brazo
+    PixelArt.drawSergio(ctx, this.sergioX, this.sergioY, 2.1, 'walk', this.animFrame);
+    for (let i = 0; i < this.carried; i++) {
+      PixelArt.drawBlackPlasticStool(ctx, this.sergioX + 18, this.sergioY - 4 - i * 11, 1.35);
     }
 
     this.popups.forEach((p) => PixelArt.text(ctx, p.text, p.x, p.y, 6, p.color, 'center'));
 
-    PixelArt.panel(ctx, 8, 4, 624, 44, '#141024', '#f5b942');
-    PixelArt.drawBlackPlasticStool(ctx, 30, 27, 1.35);
-    PixelArt.text(ctx, `CAJA: S/ ${this.money} / S/ ${this.targetMoney}`, 52, 19, 8, '#38e54d');
-    PixelArt.text(ctx, `CARGANDO: ${this.stackedStools}/4`, 290, 19, 8, '#ffd43b');
-    PixelArt.text(ctx, `TIEMPO: ${Math.ceil(this.timeLeft)}s`, 488, 19, 8, '#6be2ff');
-
-    ctx.restore();
+    // HUD Superior claro
+    PixelArt.panel(ctx, 8, 4, 624, 42, '#141024', '#f5b942');
+    PixelArt.drawBlackPlasticStool(ctx, 28, 26, 1.25);
+    PixelArt.text(ctx, `GANANCIA: S/ ${this.money} / S/ ${this.targetMoney}`, 48, 18, 8, '#38e54d');
+    PixelArt.text(ctx, `EN MANO: ${this.carried}/4`, 315, 18, 8, '#ffd43b');
+    PixelArt.text(ctx, `CIERRE: ${Math.ceil(this.timeLeft)}s`, 485, 18, 8, '#6be2ff');
   }
 }
 
@@ -2798,6 +2574,418 @@ class ProfePieStage {
   }
 }
 
+// ------------------------------------------------------------
+// ETAPA 9 (BOSS FINAL): STREET FIGHTER — SERGIO vs EL DIABLO (SU ALTER EGO)
+// ------------------------------------------------------------
+class DiabloBossStage {
+  constructor(game) {
+    this.game = game;
+    this.W = game.W;
+    this.H = game.H;
+    this.reset();
+  }
+
+  reset() {
+    this.floorY = 286;
+
+    // SERGIO MIRANDA MURRIETA
+    this.pX = 165;
+    this.pY = this.floorY;
+    this.pVy = 0;
+    this.pHp = 100;
+    this.pSuper = 40; // Barra de Hadouken de Chicha!
+    this.pState = 'idle';
+    this.pStateTimer = 0;
+    this.comboStep = 0;
+    this.blocking = false;
+
+    // EL DIABLO (Alter Ego Malvado)
+    this.bX = 475;
+    this.bY = this.floorY;
+    this.bVy = 0;
+    this.bHp = 100;
+    this.bState = 'idle';
+    this.bStateTimer = 0;
+    this.aiTimer = 0.8;
+
+    this.projectiles = []; // Hadoukens morados de Sergio y Flamas Rojas de El Diablo
+    this.sparks = [];
+    this.popups = [];
+    this.roundTime = 99;
+    this.koTimer = 0;
+    this.announceTimer = 1.3;
+    this.timer = 0;
+    this.shake = 0;
+  }
+
+  onKeyTap(code) {
+    if (this.koTimer > 0) return;
+    if ((code === 'ArrowUp' || code === 'KeyW') && this.pY >= this.floorY - 2) {
+      this.pVy = -370;
+      window.audio.sfxPocketPush();
+    }
+  }
+
+  fireHadouken() {
+    if (this.pSuper < 30 || this.pStateTimer > 0.1) return;
+    this.pSuper -= 30;
+    this.pState = 'hadouken';
+    this.pStateTimer = 0.32;
+    const dir = this.bX >= this.pX ? 1 : -1;
+    window.audio.sfxHadouken();
+    this.projectiles.push({
+      owner: 'sergio',
+      x: this.pX + dir * 32,
+      y: this.pY - 12,
+      vx: dir * 310,
+      color: '#c77dff'
+    });
+    this.popups.push({ x: this.pX, y: this.pY - 58, text: '¡¡CHICHA-DOUKEN!!', color: '#e0aaff', life: 0.7 });
+  }
+
+  onAction(cx, cy) {
+    if (this.koTimer > 0 || this.announceTimer > 0.4) return;
+
+    // Si tocó el botón especial de HADOUKEN en pantalla (abajo centro/izquierda)
+    if (typeof cx === 'number' && typeof cy === 'number' && cx >= 235 && cx <= 405 && cy >= 312) {
+      this.fireHadouken();
+      return;
+    }
+
+    if (this.pState === 'hurt') return;
+
+    const dist = Math.abs(this.bX - this.pX);
+    const dir = this.bX >= this.pX ? 1 : -1;
+
+    // Si está lejos y tiene la barra llena, lanza Hadouken automático para que sea fluido en celular y PC!
+    if (dist > 135 && this.pSuper >= 50) {
+      this.fireHadouken();
+      return;
+    }
+
+    // Combo cuerpo a cuerpo estilo Street Fighter (Jab -> Recto -> Patada Giratoria!)
+    this.comboStep = (this.comboStep + 1) % 3;
+    this.pState = this.comboStep === 2 ? 'kick' : 'punch';
+    this.pStateTimer = 0.24;
+    this.pX += dir * 14; // pequeño avance de ataque
+    window.audio.sfxPunch();
+
+    if (dist < 76 && Math.abs(this.bY - this.pY) < 48) {
+      const dmg = this.comboStep === 2 ? 12 : 7;
+      this.damageBoss(dmg, this.comboStep === 2 ? '¡¡PATADÓN MACETA!!' : '¡POW!');
+    }
+  }
+
+  damageBoss(dmg, label) {
+    this.bHp = Math.max(0, this.bHp - dmg);
+    this.pSuper = Math.min(100, this.pSuper + 14);
+    this.bState = 'hurt';
+    this.bStateTimer = 0.28;
+    const pushDir = this.bX >= this.pX ? 1 : -1;
+    this.bX = Math.max(55, Math.min(this.W - 55, this.bX + pushDir * 22));
+    this.shake = 7;
+    this.spawnHitSparks((this.pX + this.bX) / 2, this.bY - 14, '#ffd43b');
+    this.popups.push({ x: this.bX, y: this.bY - 56, text: label, color: '#38e54d', life: 0.65 });
+
+    if (this.bHp <= 0 && this.koTimer <= 0) {
+      this.bState = 'ko';
+      this.koTimer = 2.2;
+      this.shake = 14;
+      window.audio.sfxKO();
+    }
+  }
+
+  damageSergio(dmg, label) {
+    if (this.blocking) {
+      // ¡GUARDIA STREET FIGHTER!
+      const chip = Math.max(1, Math.round(dmg * 0.15));
+      this.pHp = Math.max(1, this.pHp - chip);
+      this.pSuper = Math.min(100, this.pSuper + 10);
+      window.audio.sfxPocketPush();
+      this.spawnHitSparks(this.pX, this.pY - 12, '#6be2ff');
+      this.popups.push({ x: this.pX, y: this.pY - 52, text: '¡BLOQUEO!', color: '#6be2ff', life: 0.55 });
+      return;
+    }
+
+    this.pHp = Math.max(0, this.pHp - dmg);
+    this.pState = 'hurt';
+    this.pStateTimer = 0.3;
+    this.shake = 8;
+    window.audio.sfxBump();
+    this.spawnHitSparks(this.pX, this.pY - 12, '#ff3b5c');
+    this.popups.push({ x: this.pX, y: this.pY - 54, text: label, color: '#ff3b5c', life: 0.7 });
+
+    if (this.pHp <= 0) {
+      this.game.triggerGameOver(
+        '¡EL DIABLO SE QUEDÓ CON TU CASI NADA!',
+        'Salta (▲) sus fuegos bajos, retrocede para BLOQUEAR y usa combos + CHICHA-DOUKEN.'
+      );
+    }
+  }
+
+  spawnHitSparks(x, y, color) {
+    for (let i = 0; i < 10; i++) {
+      this.sparks.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 240,
+        vy: (Math.random() - 0.5) * 240,
+        color,
+        life: 0.25
+      });
+    }
+  }
+
+  update(dt, input) {
+    this.timer += dt;
+    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 22);
+
+    if (this.koTimer > 0) {
+      this.koTimer -= dt;
+      if (this.koTimer <= 0) {
+        this.game.completeStage(9, {
+          easterEggEnding: true,
+          bonusText: '¡¡K.O.!! Derrotaste a tu alter ego EL DIABLO y recuperaste tu honor!'
+        });
+      }
+      return;
+    }
+
+    if (this.announceTimer > 0) this.announceTimer -= dt;
+    this.roundTime = Math.max(0, this.roundTime - dt * 0.7);
+    this.pSuper = Math.min(100, this.pSuper + 7 * dt);
+
+    // Salto continuo si pulsa arriba en D-Pad
+    if (input.up && this.pY >= this.floorY - 2) {
+      this.pVy = -370;
+    }
+
+    // Física vertical de Sergio
+    this.pY += this.pVy * dt;
+    if (this.pY < this.floorY) {
+      this.pVy += 920 * dt;
+    } else {
+      this.pY = this.floorY;
+      this.pVy = 0;
+    }
+
+    // Movimiento horizontal y Bloqueo hacia atrás (clásico de Street Fighter!)
+    const bossOnRight = this.bX >= this.pX;
+    this.blocking = false;
+    if (this.pStateTimer <= 0) {
+      let move = 0;
+      if (input.left) move -= 1;
+      if (input.right) move += 1;
+
+      if ((bossOnRight && move < 0) || (!bossOnRight && move > 0) || input.down) {
+        this.blocking = true;
+      }
+
+      if (move !== 0 && !input.down) {
+        this.pX += move * 195 * dt;
+        this.pState = this.blocking ? 'block' : 'run';
+      } else {
+        this.pState = input.down ? 'block' : 'idle';
+      }
+    } else {
+      this.pStateTimer -= dt;
+    }
+    this.pX = Math.max(48, Math.min(this.W - 48, this.pX));
+
+    // Física vertical e IA de EL DIABLO
+    this.bY += this.bVy * dt;
+    if (this.bY < this.floorY) {
+      this.bVy += 920 * dt;
+    } else {
+      this.bY = this.floorY;
+      this.bVy = 0;
+    }
+
+    if (this.bStateTimer > 0) {
+      this.bStateTimer -= dt;
+      if (this.bState === 'kick') {
+        const dirToPlayer = Math.sign(this.pX - this.bX) || -1;
+        this.bX += dirToPlayer * 235 * dt;
+      }
+    } else {
+      this.bState = 'walk';
+      const dist = this.pX - this.bX;
+      if (Math.abs(dist) > 85) {
+        this.bX += Math.sign(dist) * 115 * dt;
+      }
+
+      this.aiTimer -= dt;
+      if (this.aiTimer <= 0 && this.announceTimer <= 0) {
+        const rage = this.bHp < 50 ? 0.72 : 1.0;
+        this.aiTimer = (0.85 + Math.random() * 0.65) * rage;
+        const roll = Math.random();
+
+        if (Math.abs(dist) < 78) {
+          // Golpe directo del Diablo!
+          this.bState = 'punch';
+          this.bStateTimer = 0.32;
+          window.audio.sfxPunch();
+          this.damageSergio(12, '¡GARRA DEL DIABLO!');
+        } else if (roll < 0.48) {
+          // Lanzar Flama Roja baja (se puede saltar o bloquear!)
+          this.bState = 'fireball';
+          this.bStateTimer = 0.35;
+          const dir = Math.sign(dist) || -1;
+          window.audio.sfxShoot();
+          this.projectiles.push({
+            owner: 'diablo',
+            x: this.bX + dir * 28,
+            y: this.floorY - 4,
+            vx: dir * 255,
+            color: '#ff2a55'
+          });
+        } else if (roll < 0.82) {
+          // Patada voladora de El Diablo!
+          this.bState = 'kick';
+          this.bStateTimer = 0.48;
+          this.bVy = -260;
+          window.audio.sfxAlert();
+        } else {
+          // Teletransporte sombrío!
+          this.spawnHitSparks(this.bX, this.bY - 15, '#ff2a55');
+          this.bX = this.pX > 320 ? 110 : 530;
+          window.audio.sfxPocketPush();
+        }
+      }
+    }
+    this.bX = Math.max(48, Math.min(this.W - 48, this.bX));
+
+    // Daño si la patada voladora del Diablo alcanza a Sergio
+    if (this.bState === 'kick' && this.bStateTimer > 0.15 && Math.abs(this.bX - this.pX) < 42 && Math.abs(this.bY - this.pY) < 38) {
+      this.bStateTimer = 0.1;
+      this.damageSergio(14, '¡RODILLAZO INFERNAL!');
+    }
+
+    // Proyectiles (Chicha-douken vs Flama Roja)
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const pr = this.projectiles[i];
+      pr.x += pr.vx * dt;
+
+      if (pr.owner === 'sergio' && Math.abs(pr.x - this.bX) < 28 && Math.abs(pr.y - (this.bY - 10)) < 38) {
+        this.damageBoss(15, '¡¡IMPACTO DE CHICHA!!');
+        this.projectiles.splice(i, 1);
+        continue;
+      }
+
+      if (pr.owner === 'diablo' && Math.abs(pr.x - this.pX) < 24 && Math.abs(pr.y - this.pY) < 28) {
+        this.damageSergio(13, '¡FLAMA DEL DIABLO!');
+        this.projectiles.splice(i, 1);
+        continue;
+      }
+
+      if (pr.x < -30 || pr.x > this.W + 30) this.projectiles.splice(i, 1);
+    }
+
+    for (let i = this.sparks.length - 1; i >= 0; i--) {
+      const sp = this.sparks[i];
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.life -= dt;
+      if (sp.life <= 0) this.sparks.splice(i, 1);
+    }
+
+    for (let i = this.popups.length - 1; i >= 0; i--) {
+      this.popups[i].y -= 28 * dt;
+      this.popups[i].life -= dt;
+      if (this.popups[i].life <= 0) this.popups.splice(i, 1);
+    }
+
+    if (this.roundTime <= 0) {
+      if (this.pHp >= this.bHp) this.damageBoss(999, '¡TIEMPO GANADO!');
+      else this.damageSergio(999, '¡SE ACABÓ EL TIEMPO!');
+    }
+  }
+
+  render(ctx) {
+    ctx.save();
+    if (this.shake > 0) {
+      ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+    }
+
+    // Escenario Templo Nocturno de la Selva estilo Street Fighter II!
+    PixelArt.rect(ctx, 0, 0, this.W, 255, '#190b1e');
+    PixelArt.rect(ctx, 0, 145, this.W, 110, '#2b132e');
+    PixelArt.drawPalm(ctx, 68, 252);
+    PixelArt.drawPalm(ctx, 572, 252);
+
+    // Antorchas selváticas flameando al fondo
+    [165, 475].forEach((tx) => {
+      PixelArt.rect(ctx, tx - 6, 178, 12, 74, '#5c4033');
+      const fl = Math.floor(this.timer * 12) % 2 === 0 ? 18 : 12;
+      PixelArt.rect(ctx, tx - 10, 178 - fl, 20, fl, '#ff3b5c');
+      PixelArt.rect(ctx, tx - 6, 182 - fl, 12, fl - 4, '#ffd43b');
+    });
+
+    // Plataforma al fondo con la "Casi Nada" secuestrada por El Diablo!
+    PixelArt.panel(ctx, 265, 188, 110, 66, '#240b1c', '#ff4d88');
+    PixelArt.drawCasiNada(ctx, 320, 224, 2.0, this.timer * 6);
+    PixelArt.text(ctx, '¡AYUDA!', 320, 176, 6, '#ffb3cc', 'center');
+
+    // Tatami / Piso de pelea Street Fighter
+    PixelArt.rect(ctx, 0, 254, this.W, 106, '#3c253b');
+    PixelArt.rect(ctx, 0, 254, this.W, 6, '#f5b942');
+
+    // Proyectiles
+    this.projectiles.forEach((pr) => {
+      PixelArt.rect(ctx, pr.x - 14, pr.y - 10, 28, 20, pr.color);
+      PixelArt.rect(ctx, pr.x - 8, pr.y - 6, 16, 12, '#ffffff');
+    });
+
+    // Luchador 1: SERGIO MIRANDA MURRIETA
+    const faceLeft = this.pX > this.bX;
+    PixelArt.drawSergio(ctx, this.pX, this.pY - 12, 2.7, this.pState, this.timer * 10, faceLeft);
+
+    // Luchador 2 (Jefe Final): EL DIABLO
+    const bossFlip = this.bX > this.pX;
+    PixelArt.drawElDiablo(ctx, this.bX, this.bY - 12, 2.7, this.bState, this.timer, bossFlip);
+
+    // Chispas de impacto
+    this.sparks.forEach((sp) => PixelArt.rect(ctx, sp.x, sp.y, 6, 6, sp.color));
+    this.popups.forEach((p) => PixelArt.text(ctx, p.text, p.x, p.y, 7, p.color, 'center'));
+
+    // ---------------- BARRAS DE VIDA CLÁSICAS STREET FIGHTER II ----------------
+    // Barra Sergio (Izquierda)
+    PixelArt.rect(ctx, 18, 14, 254, 20, '#ffffff');
+    PixelArt.rect(ctx, 20, 16, 250, 16, '#800f2f');
+    const sW = Math.round(250 * (this.pHp / 100));
+    PixelArt.rect(ctx, 20 + (250 - sW), 16, sW, 16, '#ffd60a');
+    PixelArt.text(ctx, 'SERGIO MIRANDA', 20, 38, 7, '#6be2ff');
+
+    // Emblema K.O. y Reloj central
+    PixelArt.panel(ctx, 282, 8, 76, 42, '#141024', '#f5b942');
+    PixelArt.text(ctx, 'K.O.', 320, 14, 8, '#ff3b5c', 'center');
+    PixelArt.text(ctx, `${Math.ceil(this.roundTime)}`, 320, 30, 10, '#ffd43b', 'center');
+
+    // Barra EL DIABLO (Derecha)
+    PixelArt.rect(ctx, 368, 14, 254, 20, '#ffffff');
+    PixelArt.rect(ctx, 370, 16, 250, 16, '#800f2f');
+    const bW = Math.round(250 * (this.bHp / 100));
+    PixelArt.rect(ctx, 370, 16, bW, 16, '#ffd60a');
+    PixelArt.text(ctx, 'EL DIABLO (ALTER EGO)', 620, 38, 7, '#ff4d6d', 'right');
+
+    // Barra SUPER + Botón táctil directo CHICHA-DOUKEN abajo!
+    const ready = this.pSuper >= 30;
+    PixelArt.panel(ctx, 235, 316, 170, 38, ready ? '#3c096c' : '#1b1628', ready ? '#e0aaff' : '#594b82');
+    PixelArt.rect(ctx, 241, 322, Math.round(158 * (this.pSuper / 100)), 26, ready ? '#7b2cbf' : '#32294d');
+    PixelArt.text(ctx, ready ? '🔥 CHICHA-DOUKEN!' : `PODER ${Math.floor(this.pSuper)}%`, 320, 331, 7, '#ffffff', 'center');
+
+    // Carteles épicos de inicio y K.O.!
+    if (this.announceTimer > 0) {
+      PixelArt.text(ctx, this.announceTimer > 0.65 ? 'ROUND FINAL' : '¡¡MECHA!!', 320, 125, 20, '#ffd43b', 'center');
+    }
+    if (this.koTimer > 0) {
+      PixelArt.text(ctx, '¡¡K. O.!!', 320, 118, 28, '#ff3b5c', 'center');
+    }
+
+    ctx.restore();
+  }
+}
+
 window.MotoStage = MotoStage;
 window.PolloStage = PolloStage;
 window.MakisStage = MakisStage;
@@ -2806,3 +2994,4 @@ window.BotellaDiscordStage = BotellaDiscordStage;
 window.SillasStage = SillasStage;
 window.ConstruccionStage = ConstruccionStage;
 window.ProfePieStage = ProfePieStage;
+window.DiabloBossStage = DiabloBossStage;

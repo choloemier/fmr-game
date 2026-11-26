@@ -1,107 +1,65 @@
 // ============================================================
-// F.M.R. GAME - MOTOR PRINCIPAL, MULTI-TOUCH CELULAR Y SAGA 8 ETAPAS
+// F.M.R. GAME - CINEMÁTICAS ANIMADAS, MÚSICA SELVÁTICA Y SAGA 9 ETAPAS
 // ============================================================
 
-const STAGE_INTROS = {
+const CINEMATICS = {
   1: {
-    badge: 'CAPÍTULO 1 DE 8 — MOVIMIENTO PARABÓLICO',
-    title: 'RUMBO A LA CITA EN TINGO MARÍA (45-58 km/h)',
-    story: [
-      'Sergio Miranda Murrieta sale en su moto por Tingo María rumbo',
-      'a ver a su "casi nada". ¡Entre mototaxis locas, manchas de',
-      'aceite, lluvia y notificaciones vibrando, vigila la CÁMARA',
-      'DEL BOLSILLO para hundir el celular antes que vuele (h=1.2m)!'
-    ],
-    controls: 'CRUCETA / WASD: Esquivar  |  ACCIÓN / TAP: Meter celular al bolsillo',
+    tag: 'ETAPA 1 • TINGO MARÍA',
+    caption: '¡Rumbo a tu cita! Esquiva y mete el celular al bolsillo.',
+    hint: 'MOVER: Cruceta/WASD  •  ACCIÓN: Hundir celular',
     bgm: 'moto'
   },
   2: {
-    badge: 'CAPÍTULO 2 DE 8 — DINÁMICA Y SUPERVIVENCIA URBANA',
-    title: 'ASALTO EN POLLERÍA "EL GORDITO" (2880 J)',
-    story: [
-      '¡Un choro te arrebata el Pollo a la Brasa, mete piques y te',
-      'arroja cajas y plátanos! Administra tus 5 rayos de AIRE,',
-      'come AJÍ para recuperar turbo, supera su 1ra FINTA y ponte',
-      'en SU MISMO CARRIL para clavarle la tacleada antes que enfríe.'
-    ],
-    controls: 'ARRIBA/ABAJO o TOCAR CARRIL: Moverse  |  ACCIÓN: Sprint y TACLEAR',
+    tag: 'ETAPA 2 • POLLERÍA EL GORDITO',
+    caption: '¡Se llevan tu Pollo a la Brasa! Corre con Ají y taclea.',
+    hint: 'ARRIBA/ABAJO: Carril  •  ACCIÓN: Correr y TACLEAR',
     bgm: 'pollo'
   },
   3: {
-    badge: 'CAPÍTULO 3 DE 8 — HIDRODINÁMICA EN EL SEMÁFORO',
-    title: '5 BARRAS DE MAKIS Y 4L DE CHICHA (500 mm)',
-    story: [
-      'Tu "casi nada" canceló la cita por "asesoría con el Profe',
-      'Gardin". Tras devorar 5 barras de makis y 4L de chicha, toca',
-      'expulsar 500 mm directo de la boca al poste amarillo... ¡pero',
-      'AGUANTA sin vomitar cada vez que pase el SERENAZGO!'
-    ],
-    controls: '1° 4 GOLPES EN RITMO -> 2° ¡RÁFAGA DE TAPS! (¡Pausa con Serenazgo!)',
+    tag: 'ETAPA 3 • EXCESO DE MAKIS Y CHICHA',
+    caption: '5 barras de makis y 4L de chicha... ¡Expulsa con ritmo!',
+    hint: 'ACCIÓN: 4 golpes en verde -> Ráfaga (¡Pausa con Serenazgo!)',
     bgm: 'makis'
   },
   4: {
-    badge: 'CAPÍTULO 4 DE 8 — SIGILO ACADÉMICO Y ROCHE VIRAL',
-    title: 'FIGURITAS DEL MUNDIAL EN CLASE + FACEBOOK',
-    story: [
-      'Al día siguiente en Cálculo III, Sergio intenta pegar sus 8',
-      'figuritas cromadas del Mundial en plena clase. ¡Tapa el álbum',
-      'con tu cuaderno cuando el profe voltee o cuando el compañero',
-      'sapo saque su celular para subirte al GRUPO DE FACEBOOK!'
-    ],
-    controls: 'ABAJO/S o BOTÓN "TAPAR ÁLBUM": Esconder  |  ACCIÓN: Pegar figurita',
+    tag: 'ETAPA 4 • ÁLBUM EN PLENA CLASE',
+    caption: 'Pega tus figuritas del Mundial sin salir en Facebook.',
+    hint: 'ABAJO / BOTÓN: Tapar álbum  •  ACCIÓN: Pegar figurita',
     bgm: 'clase'
   },
   5: {
-    badge: 'CAPÍTULO 5 DE 8 — DESASTRE NOCTURNO Y MENDICIDAD DIGITAL',
-    title: 'PATADA A LA BOTELLA + S/ 20 EN DISCORD POR YAPE',
-    story: [
-      'Para olvidar el meme de Facebook, sales con tus patas, ¡pero',
-      'le pateas y rompes la botella de vidrio de trago a tu amigo!',
-      'Sin un sol en el bolsillo, métete rápido a DISCORD a rogar',
-      'S/ 20.00 por YAPE antes que todos se desconecten o te muteen.'
-    ],
-    controls: 'PARTE 1: ACCIÓN para patear botella | PARTE 2: Cambia canal y ruega Yape',
+    tag: 'ETAPA 5 • YAPE DE EMERGENCIA',
+    caption: 'Patea la botella y pídele S/ 20 a Jose Fernando Velasquez Garcia.',
+    hint: 'ACCIÓN: Patear botella -> Buscar a Jose Fernando en Discord',
     bgm: 'discord'
   },
   6: {
-    badge: 'CAPÍTULO 6 DE 8 — EMPRENDIMIENTO MACETA',
-    title: 'ALQUILER DE BANQUITOS DE PLÁSTICO NEGROS',
-    story: [
-      'Endeudado por los Yapes, Sergio emprende alquilando sus',
-      'banquitos redondos de plástico negro en una pollada. ¡Apila',
-      'hasta 4 sin que se caiga la torre, atiende las mesas rápido',
-      'y atrapa al vecino conchudo que se quiere robar tu banquito!'
-    ],
-    controls: 'CRUCETA / WASD / TOCAR MAPA: Moverse  |  ACCIÓN: Cargar/Entregar/Atrapar',
+    tag: 'ETAPA 6 • BANCO DE LA NACIÓN',
+    caption: 'Alquila tus banquitos negros en la cola del Banco de la Nación.',
+    hint: 'IZQ/DER o TOCAR COLA: Ir al cliente  •  ACCIÓN: Alquilar/Recoger',
     bgm: 'sillas'
   },
   7: {
-    badge: 'CAPÍTULO 7 DE 8 — ECONOMÍA DOMÉSTICA Y EXPROPIACIÓN',
-    title: 'TERRENO DE LOS SUEGROS (200 m² / $40,500 USD)',
-    story: [
-      'Con lo ahorrado, alterna LADRILLOS y CEMENTO en el terreno',
-      'de los suegros sin que el perro los despierte ni te vean [!].',
-      'SECRETO: Investiga los arbustos arriba a la derecha para',
-      'descubrir el EASTER EGG de tu casi nada con el PROFE GARDIN.'
-    ],
-    controls: 'CRUCETA / WASD / TOCAR MAPA: Moverse  |  ACCIÓN: Construir muro',
+    tag: 'ETAPA 7 • TERRENO DE LOS SUEGROS (2.5D)',
+    caption: 'Construye sin que miren los suegros... ¿y esos arbustos?',
+    hint: 'IZQ/DER: Moverse y esconderse  •  ACCIÓN: Cargar y construir',
     bgm: 'obra'
   },
   8: {
-    badge: 'CAPÍTULO 8 DE 8 — GRAN FINAL DE LA SAGA F.M.R.',
-    title: 'DUELO FINAL: TIRO AL PIE DEL PROFE GARDIN',
-    story: [
-      '¡Hora del ajuste de cuentas en el patio de la facultad! El',
-      'Profe Gardin corre lanzándote exámenes con "05" y cubriéndose',
-      'con su fólder. ¡Compensa el VIENTO, esquiva los 05, cuida a',
-      'Firulais y acierta 6 DISPAROS DIRECTOS EN SU PIE / MOCASÍN!'
-    ],
-    controls: 'IZQ / DER: Moverse y apuntar con viento  |  ACCIÓN / TAP: Disparar al pie',
+    tag: 'ETAPA 8 • AJUSTE ACADÉMICO',
+    caption: '¡Esquiva los 05 y dale 6 veces en el pie al Profe Gardin!',
+    hint: 'IZQ/DER: Apuntar con viento  •  ACCIÓN: Disparar al zapato',
     bgm: 'duelo'
+  },
+  9: {
+    tag: 'BOSS FINAL • STREET FIGHTER',
+    caption: '¡Tu alter ego EL DIABLO se separa de ti y se roba a tu casi nada!',
+    hint: '◀/▶: Mover/Cubrirse • ▲: Saltar • ACCIÓN: Combo / HADOUKEN',
+    bgm: 'boss'
   }
 };
 
-const TOTAL_STAGES = 8;
+const TOTAL_STAGES = 9;
 
 class FMRGame {
   constructor() {
@@ -118,6 +76,8 @@ class FMRGame {
     this.clearInfo = { bonusText: '', easterEggEnding: false };
     this.gameOverInfo = { title: '', tip: '' };
     this.titleTimer = 0;
+    this.cineTimer = 0;
+    this.lightningPlayed = false;
 
     this.input = {
       up: false,
@@ -264,7 +224,6 @@ class FMRGame {
       dpad.addEventListener('pointercancel', clearDpad);
     }
 
-    // Selección directa E1..E8
     for (let n = 1; n <= TOTAL_STAGES; n++) {
       const b = document.getElementById(`btn-stage-${n}`);
       if (b) {
@@ -274,15 +233,6 @@ class FMRGame {
           this.prepareStage(n);
         });
       }
-    }
-
-    const btnCrt = document.getElementById('btn-crt');
-    const screenContainer = document.getElementById('screen-container');
-    if (btnCrt && screenContainer) {
-      btnCrt.addEventListener('click', () => {
-        screenContainer.classList.toggle('crt');
-        btnCrt.classList.toggle('active');
-      });
     }
 
     const btnMute = document.getElementById('btn-mute');
@@ -326,6 +276,11 @@ class FMRGame {
     }
 
     if (this.state === 'intro') {
+      // En la cinemática épica del Diablo (E9), dejar ver al menos 1.4s de la separación si recién entró, o saltar al toque después
+      if (this.currentStageNum === 9 && this.cineTimer < 1.2) {
+        this.cineTimer = 1.25;
+        return;
+      }
       window.audio.sfxSelect();
       this.startStageGameplay();
       return;
@@ -364,8 +319,10 @@ class FMRGame {
   prepareStage(stageNum) {
     this.currentStageNum = stageNum;
     this.state = 'intro';
+    this.cineTimer = 0;
+    this.lightningPlayed = false;
     this.updateTopStageButtons();
-    const info = STAGE_INTROS[stageNum];
+    const info = CINEMATICS[stageNum];
     window.audio.playBGM(info.bgm);
   }
 
@@ -379,9 +336,10 @@ class FMRGame {
       case 5: this.activeStage = new BotellaDiscordStage(this); break;
       case 6: this.activeStage = new SillasStage(this); break;
       case 7: this.activeStage = new ConstruccionStage(this); break;
-      case 8:
+      case 8: this.activeStage = new ProfePieStage(this); break;
+      case 9:
       default:
-        this.activeStage = new ProfePieStage(this);
+        this.activeStage = new DiabloBossStage(this);
         break;
     }
   }
@@ -389,7 +347,7 @@ class FMRGame {
   completeStage(stageNum, details = {}) {
     window.audio.sfxWin();
     this.clearInfo = {
-      bonusText: details.bonusText || '¡Etapa superada!',
+      bonusText: details.bonusText || '¡Etapa completada!',
       easterEggEnding: Boolean(details.easterEggEnding)
     };
     this.state = 'stage_clear';
@@ -404,16 +362,20 @@ class FMRGame {
   loop(now) {
     const dt = Math.min(0.05, (now - this.lastTime) / 1000);
     this.lastTime = now;
-
     this.update(dt);
     this.render();
-
     requestAnimationFrame((t) => this.loop(t));
   }
 
   update(dt) {
     this.titleTimer += dt;
-    if (this.state === 'playing' && this.activeStage) {
+    if (this.state === 'intro') {
+      this.cineTimer += dt;
+      if (this.currentStageNum === 9 && this.cineTimer >= 1.2 && !this.lightningPlayed) {
+        this.lightningPlayed = true;
+        window.audio.sfxLightning();
+      }
+    } else if (this.state === 'playing' && this.activeStage) {
       this.activeStage.update(dt, this.input);
     }
   }
@@ -425,7 +387,7 @@ class FMRGame {
     if (this.state === 'title') {
       this.renderTitle(ctx);
     } else if (this.state === 'intro') {
-      this.renderIntroCard(ctx);
+      this.renderCinematic(ctx);
     } else if (this.state === 'playing' && this.activeStage) {
       this.activeStage.render(ctx);
     } else if (this.state === 'stage_clear') {
@@ -437,145 +399,243 @@ class FMRGame {
     }
   }
 
+  // PORTADA CON PALMERAS SELVÁTICAS Y SERGIO VS EL DIABLO
   renderTitle(ctx) {
-    PixelArt.rect(ctx, 0, 0, this.W, this.H, '#120d22');
-    for (let i = 0; i < 28; i++) {
-      const sx = (i * 73 + Math.floor(this.titleTimer * 18)) % this.W;
-      const sy = (i * 41) % 210;
-      PixelArt.rect(ctx, sx, sy, 2, 2, i % 2 === 0 ? '#ffd43b' : '#7b2cbf');
-    }
+    PixelArt.rect(ctx, 0, 0, this.W, this.H, '#0d1f17');
+    // Atardecer amazónico al fondo
+    PixelArt.rect(ctx, 0, 145, this.W, 130, '#1b4332');
+    PixelArt.drawPalm(ctx, 58, 272);
+    PixelArt.drawPalm(ctx, 582, 272);
 
-    PixelArt.rect(ctx, 0, 272, this.W, 88, '#231c38');
+    PixelArt.rect(ctx, 0, 272, this.W, 88, '#132a1f');
     PixelArt.rect(ctx, 0, 272, this.W, 5, '#f5b942');
 
-    PixelArt.panel(ctx, 44, 16, 552, 114, '#1d1436', '#f5b942');
-    PixelArt.text(ctx, 'F.M.R. GAME', 320, 30, 24, '#ff3b5c', 'center', '#000000');
-    PixelArt.text(ctx, 'FRACASADO, MACETA Y RECONTRACACHUDO', 320, 68, 10, '#ffd43b', 'center');
-    PixelArt.text(ctx, 'SERGIO MIRANDA MURRIETA — SAGA 8 ETAPAS', 320, 92, 8, '#6be2ff', 'center');
-    PixelArt.text(ctx, 'EDICIÓN MÓVIL & PC COMPLETA (100% Ficción Paródica)', 320, 110, 6, '#b8afd4', 'center');
+    PixelArt.panel(ctx, 44, 14, 552, 108, '#162e22', '#f5b942');
+    PixelArt.text(ctx, 'F.M.R. GAME', 320, 28, 24, '#ff3b5c', 'center', '#000000');
+    PixelArt.text(ctx, 'FRACASADO, MACETA Y RECONTRACACHUDO', 320, 66, 10, '#ffd43b', 'center');
+    PixelArt.text(ctx, 'SERGIO MIRANDA MURRIETA vs EL DIABLO', 320, 90, 8, '#38e54d', 'center');
 
-    // Desfile de íconos en la portada: Moto, Pollo, Poste, Botella, Banquito Negro y Profe Gardin!
-    PixelArt.drawSergioMoto(ctx, 112, 244, 0.35 + Math.sin(this.titleTimer * 4) * 0.25, Math.floor(this.titleTimer * 10));
-    PixelArt.drawSergio(ctx, 248, 240, 2.3, 'run', this.titleTimer * 8);
-    PixelArt.drawThief(ctx, 315, 244, this.titleTimer * 8, true);
-    PixelArt.drawGlassBottle(ctx, 386, 250, 2.1);
-    PixelArt.drawBlackPlasticStool(ctx, 440, 256, 1.9);
-    PixelArt.drawBlackPlasticStool(ctx, 440, 241, 1.9);
-    PixelArt.drawEasterEggCouple(ctx, 548, 244, false, this.titleTimer);
+    // Desfile visual animado en portada
+    PixelArt.drawSergioMoto(ctx, 135, 244, 0.35 + Math.sin(this.titleTimer * 4) * 0.25, Math.floor(this.titleTimer * 10));
+    PixelArt.drawSergio(ctx, 272, 238, 2.4, 'punch', this.titleTimer * 8);
+    PixelArt.drawBlackPlasticStool(ctx, 348, 256, 1.8);
+    PixelArt.drawElDiablo(ctx, 430, 236, 2.4, 'idle', this.titleTimer, true);
+    PixelArt.drawCasiNada(ctx, 505, 242, 2.1, this.titleTimer * 5);
 
     if (Math.floor(this.titleTimer * 2.5) % 2 === 0) {
-      PixelArt.panel(ctx, 135, 146, 370, 38, '#2b123f', '#38e54d');
-      PixelArt.text(ctx, 'TOCA LA PANTALLA O ESPACIO PARA JUGAR', 320, 161, 8, '#baffc4', 'center');
+      PixelArt.panel(ctx, 140, 140, 360, 38, '#2b123f', '#38e54d');
+      PixelArt.text(ctx, '¡TOCA PANTALLA O ESPACIO PARA JUGAR!', 320, 155, 8, '#baffc4', 'center');
     }
 
-    PixelArt.text(ctx, 'E1:Moto • E2:Pollo • E3:Makis • E4:Mundial/FB • E5:Discord/Yape • E6:Banquitos • E7:Obra • E8:Duelo', 320, 302, 5, '#e0d9f5', 'center');
-    PixelArt.text(ctx, 'Juega en orden cronológico o elige etapa arriba (E1 - E8)', 320, 324, 6, '#9c92ba', 'center');
+    PixelArt.text(ctx, '🌴 9 Etapas con Cinemáticas y Cumbia Selvática 8-Bit 🌴', 320, 298, 7, '#ffd43b', 'center');
+    PixelArt.text(ctx, 'Usa E1..E8 o BOSS arriba para elegir etapa libremente', 320, 322, 6, '#95d5b2', 'center');
   }
 
-  renderIntroCard(ctx) {
-    const info = STAGE_INTROS[this.currentStageNum];
-    PixelArt.rect(ctx, 0, 0, this.W, this.H, '#1b162b');
-    PixelArt.panel(ctx, 36, 20, 568, 320, '#f4ebd9', '#8c6239');
+  // ------------------------------------------------------------
+  // MOTOR DE CINEMÁTICAS ANIMADAS CON POQUITO TEXTO (SÚPER VISUALES!)
+  // ------------------------------------------------------------
+  renderCinematic(ctx) {
+    const t = this.cineTimer;
+    const s = this.currentStageNum;
+    const info = CINEMATICS[s];
 
-    PixelArt.rect(ctx, 50, 34, 540, 28, '#231c38');
-    PixelArt.text(ctx, info.badge, 320, 44, 8, '#ffd43b', 'center', null);
+    // Escenario animado único por cada etapa (entre barras de cine widescreen!)
+    PixelArt.rect(ctx, 0, 48, this.W, 248, '#162636');
 
-    PixelArt.text(ctx, info.title, 320, 78, 9, '#7a1c1c', 'center', null);
+    if (s === 1) {
+      // Escena 1: Moto saliendo por Tingo María hacia un corazón mientras el cel salta del bolsillo!
+      PixelArt.rect(ctx, 0, 48, this.W, 165, '#6ec6ff');
+      PixelArt.rect(ctx, 0, 213, this.W, 83, '#3b3e47');
+      PixelArt.drawPalm(ctx, 120, 212);
+      PixelArt.drawPalm(ctx, 490, 212);
+      const mx = Math.min(310, 80 + t * 135);
+      PixelArt.drawSergioMoto(ctx, mx, 242, Math.abs(Math.sin(t * 6)) * 0.85, Math.floor(t * 14));
+      PixelArt.drawCasiNada(ctx, 520, 236, 2.3, t * 5);
+      PixelArt.text(ctx, '♥', 520, 192 - Math.abs(Math.sin(t * 5)) * 10, 12, '#ff4d88', 'center');
+    } else if (s === 2) {
+      // Escena 2: Sergio sale feliz de la pollería y el choro le arranca el pollo!
+      PixelArt.rect(ctx, 0, 48, this.W, 170, '#f2dfc4');
+      PixelArt.rect(ctx, 0, 218, this.W, 78, '#434652');
+      PixelArt.panel(ctx, 180, 66, 280, 34, '#ffd166', '#5c2409');
+      PixelArt.text(ctx, 'POLLERÍA "EL GORDITO"', 320, 79, 9, '#5c2409', 'center', null);
+      PixelArt.drawSergio(ctx, 215, 236, 2.6, t > 0.8 ? 'run' : 'idle', t * 10);
+      const tx = t < 0.8 ? 255 : Math.min(545, 255 + (t - 0.8) * 195);
+      PixelArt.drawThief(ctx, tx, 238, t * 12, true);
+      if (t > 0.8) PixelArt.text(ctx, '¡MI POLLO!', 215, 182, 8, '#ff3b5c', 'center');
+    } else if (s === 3) {
+      // Escena 3: Cita cancelada -> 5 barras de makis + 4 jarras de chicha -> corriendo al poste amarillo!
+      PixelArt.rect(ctx, 0, 48, this.W, 248, '#1e1b33');
+      PixelArt.rect(ctx, 470, 62, 26, 224, '#ffd60a'); // poste amarillo
+      for (let m = 0; m < 5; m++) {
+        PixelArt.rect(ctx, 100 + m * 32, 242, 24, 14, '#11161a');
+        PixelArt.rect(ctx, 104 + m * 32, 244, 16, 10, '#ffffff');
+      }
+      PixelArt.rect(ctx, 280, 226, 22, 30, '#7b1fa2');
+      const sx = Math.min(415, 175 + t * 110);
+      PixelArt.drawSergioAtPost(ctx, sx, 242, 2.7, t > 2.1, 1);
+    } else if (s === 4) {
+      // Escena 4: Sergio en carpeta sacando figuritas brillantes mientras el sapo asoma el celular!
+      PixelArt.rect(ctx, 0, 48, this.W, 248, '#283618');
+      PixelArt.rect(ctx, 170, 68, 300, 72, '#1b4332');
+      PixelArt.text(ctx, 'PROFE EN PIZARRA...', 320, 98, 8, '#e9ecef', 'center');
+      PixelArt.rect(ctx, 220, 225, 190, 45, '#7f4f24');
+      PixelArt.drawSergio(ctx, 290, 218, 2.5, 'idle', t * 4);
+      PixelArt.rect(ctx, 325, 206, 36, 24, '#ffd43b'); // álbum brillante
+      PixelArt.text(ctx, '📸', 465, 204 + Math.sin(t * 7) * 6, 14, '#ffffff', 'center');
+    } else if (s === 5) {
+      // Escena 5: Patadón a la botella -> Llamando a JOSE FERNANDO VELASQUEZ GARCIA por Yape!
+      PixelArt.rect(ctx, 0, 48, this.W, 248, '#1d1633');
+      if (t < 1.8) {
+        PixelArt.drawSergio(ctx, 230 + t * 55, 232, 2.6, t > 1.0 ? 'kick' : 'run', t * 10);
+        if (t < 1.2) PixelArt.drawGlassBottle(ctx, 355, 238, 2.6);
+        else PixelArt.text(ctx, '💥 ¡CRASH!', 375, 215, 10, '#38e54d', 'center');
+      } else {
+        PixelArt.drawSergio(ctx, 175, 234, 2.6, 'idle', t * 5);
+        PixelArt.drawYapeCard(ctx, 275, 128, 20, 'Jose Fernando Velasquez G.');
+      }
+    } else if (s === 6) {
+      // Escena 6: Cola del BANCO DE LA NACIÓN bajo el solazo y Sergio trayendo sus banquitos negros!
+      PixelArt.rect(ctx, 0, 48, this.W, 168, '#74c0fc');
+      PixelArt.rect(ctx, 0, 216, this.W, 80, '#6c757d');
+      PixelArt.panel(ctx, 330, 74, 270, 142, '#edede9', '#d62828');
+      PixelArt.rect(ctx, 334, 78, 262, 28, '#d62828');
+      PixelArt.text(ctx, 'BANCO DE LA NACIÓN', 465, 88, 8, '#ffffff', 'center', null);
+      // Gente cansada en la cola
+      for (let q = 0; q < 3; q++) {
+        PixelArt.rect(ctx, 260 + q * 65, 200, 18, 36, '#3d5a80');
+        PixelArt.rect(ctx, 262 + q * 65, 184, 14, 15, '#e0ac8b');
+        PixelArt.text(ctx, '💦', 269 + q * 65, 166, 8, '#ffffff', 'center');
+      }
+      const sx = Math.min(205, 75 + t * 85);
+      PixelArt.drawSergio(ctx, sx, 224, 2.3, 'walk', t * 10);
+      PixelArt.drawBlackPlasticStool(ctx, sx + 22, 216, 1.8);
+      PixelArt.drawBlackPlasticStool(ctx, sx + 22, 201, 1.8);
+    } else if (s === 7) {
+      // Escena 7: Vista 2.5D de los Suegros vigilando y Sergio con ladrillos
+      PixelArt.rect(ctx, 0, 48, this.W, 165, '#95d5b2');
+      PixelArt.rect(ctx, 0, 213, this.W, 83, '#ddb892');
+      PixelArt.drawSuegro(ctx, 150, 175, true, t > 1.5 ? 'watch' : 'warn', 0.35);
+      PixelArt.drawSuegro(ctx, 205, 175, false, t > 1.5 ? 'watch' : 'warn', 0.35);
+      PixelArt.drawSergio(ctx, 370, 232, 2.4, 'bricks', t * 8);
+      PixelArt.drawEasterEggCouple(ctx, 545, 188, false, t);
+    } else if (s === 8) {
+      // Escena 8: Profe Gardin riéndose con exámenes 05 y apuntando a sus zapatos!
+      PixelArt.rect(ctx, 0, 48, this.W, 248, '#2b3a4a');
+      PixelArt.drawSergio(ctx, 185, 232, 2.5, 'idle', t * 5);
+      PixelArt.drawProfeGardinBoss(ctx, 435, 205, t, t > 1.6 ? 1 : 0);
+      PixelArt.text(ctx, '🎯 ¡AL ZAPATO!', 435, 265, 8, '#ffd43b', 'center');
+    } else {
+      // ============================================================
+      // CINEMÁTICA ÉPICA ETAPA 9: ¡SERGIO SE SEPARA DE "EL DIABLO"
+      // Y EL DIABLO SE ROBA A SU CASI NADA!
+      // ============================================================
+      const flash = (t > 1.15 && t < 1.45) || (t > 2.6 && t < 2.75);
+      PixelArt.rect(ctx, 0, 48, this.W, 248, flash ? '#ffffff' : '#180614');
+      PixelArt.rect(ctx, 0, 238, this.W, 58, '#2b091c');
 
-    info.story.forEach((line, idx) => {
-      PixelArt.text(ctx, line, 60, 110 + idx * 22, 8, '#1e1b24', 'left', null);
-    });
+      // Rayos rojos en el cielo
+      if (!flash && Math.floor(t * 9) % 2 === 0) {
+        PixelArt.rect(ctx, 315, 52, 6, 95, '#ff2a55');
+        PixelArt.rect(ctx, 305, 115, 24, 6, '#ff2a55');
+        PixelArt.rect(ctx, 322, 115, 6, 85, '#ffd43b');
+      }
 
-    PixelArt.panel(ctx, 54, 210, 532, 54, '#241c38', '#f5b942');
-    PixelArt.text(ctx, 'CONTROLES EN PC Y CELULAR:', 320, 220, 7, '#ffd43b', 'center');
-    PixelArt.text(ctx, info.controls, 320, 240, 6, '#ffffff', 'center');
-
-    if (Math.floor(this.titleTimer * 3) % 2 === 0) {
-      PixelArt.panel(ctx, 155, 280, 330, 40, '#1b5e20', '#38e54d');
-      PixelArt.text(ctx, '¡TOCA ACCIÓN / PANTALLA PARA INICIAR!', 320, 296, 8, '#ffffff', 'center');
+      if (t < 1.25) {
+        // Fase 1: Sergio temblando rodeado de aura carmesí antes de dividirse!
+        const shakeX = Math.sin(t * 55) * 5;
+        PixelArt.rect(ctx, 292 + shakeX, 165, 56, 82, 'rgba(255, 30, 70, 0.42)');
+        PixelArt.drawSergio(ctx, 320 + shakeX, 218, 2.8, 'hurt', t * 10);
+        PixelArt.drawCasiNada(ctx, 505, 224, 2.3, t * 4);
+        PixelArt.text(ctx, '¡ALGO OSCURO SALE DE SERGIO...!', 320, 82, 8, '#ffd43b', 'center');
+      } else if (t < 2.8) {
+        // Fase 2: ¡SEPARACIÓN ÉPICA! Sergio a la izquierda, EL DIABLO emerge hacia la derecha!
+        const split = Math.min(115, (t - 1.25) * 95);
+        PixelArt.drawSergio(ctx, 300 - split, 220, 2.7, 'idle', t * 6, false);
+        PixelArt.drawElDiablo(ctx, 320 + split, 218, 2.7, 'punch', t, false);
+        PixelArt.drawCasiNada(ctx, 515, 224, 2.3, t * 8);
+        PixelArt.text(ctx, '¡¡NACE SU ALTER EGO: EL DIABLO!!', 320, 78, 9, '#ff3b5c', 'center');
+      } else {
+        // Fase 3: ¡EL DIABLO agarra a la Casi Nada y reta a Sergio estilo Street Fighter!
+        PixelArt.drawSergio(ctx, 175, 220, 2.8, 'punch', t * 8, false);
+        PixelArt.text(ctx, 'VS', 310, 165, 18, '#ffd43b', 'center');
+        const escapeX = Math.min(470, 420 + Math.sin(t * 4) * 10);
+        PixelArt.drawElDiablo(ctx, escapeX, 218, 2.8, 'idle', t, true);
+        PixelArt.drawCasiNada(ctx, escapeX + 46, 220, 2.3, t * 10);
+        PixelArt.panel(ctx, 315, 76, 305, 28, '#3b0012', '#ff3b5c');
+        PixelArt.text(ctx, 'DIABLO: "¡ME LLEVO A TU CASI NADA!"', 467, 86, 6, '#ffffff', 'center');
+      }
     }
+
+    // Barras negras cinematográficas arriba y abajo (con muy poquito texto, directo al grano!)
+    PixelArt.rect(ctx, 0, 0, this.W, 50, '#090b10');
+    PixelArt.rect(ctx, 0, 294, this.W, 66, '#090b10');
+    PixelArt.rect(ctx, 0, 48, this.W, 3, '#f5b942');
+    PixelArt.rect(ctx, 0, 294, this.W, 3, '#f5b942');
+
+    PixelArt.text(ctx, info.tag, 20, 18, 9, '#ffd43b');
+    if (Math.floor(this.titleTimer * 3) % 2 === 0) {
+      PixelArt.text(ctx, '[TOCA / ESPACIO = JUGAR ▶]', 620, 18, 7, '#38e54d', 'right');
+    }
+
+    PixelArt.text(ctx, info.caption, 320, 308, 7, '#ffffff', 'center');
+    PixelArt.text(ctx, info.hint, 320, 332, 6, '#95d5b2', 'center');
   }
 
   renderStageClear(ctx) {
-    PixelArt.rect(ctx, 0, 0, this.W, this.H, '#12211c');
-    PixelArt.panel(ctx, 55, 44, 530, 272, '#182f27', '#38e54d');
+    PixelArt.rect(ctx, 0, 0, this.W, this.H, '#0f2419');
+    PixelArt.panel(ctx, 70, 56, 500, 248, '#163626', '#38e54d');
 
-    PixelArt.text(ctx, `¡ETAPA ${this.currentStageNum} DE ${TOTAL_STAGES} SUPERADA!`, 320, 70, 13, '#38e54d', 'center');
-    PixelArt.drawSergio(ctx, 320, 146, 3, 'idle', this.titleTimer * 4);
-
-    const words = this.clearInfo.bonusText.split(' ');
-    let line1 = '';
-    let line2 = '';
-    words.forEach((w) => {
-      if ((line1 + ' ' + w).length < 54) line1 += (line1 ? ' ' : '') + w;
-      else line2 += (line2 ? ' ' : '') + w;
-    });
-    PixelArt.text(ctx, line1, 320, 196, 7, '#ffd43b', 'center');
-    if (line2) PixelArt.text(ctx, line2, 320, 214, 7, '#ffd43b', 'center');
+    PixelArt.text(ctx, `¡ETAPA ${this.currentStageNum} COMPLETADA!`, 320, 82, 13, '#38e54d', 'center');
+    PixelArt.drawSergio(ctx, 275, 162, 3, 'punch', this.titleTimer * 6);
+    PixelArt.drawPalm(ctx, 385, 198);
 
     const nextLabel = this.currentStageNum < TOTAL_STAGES
-      ? `IR A ETAPA ${this.currentStageNum + 1} [TOCA O ESPACIO]`
-      : 'VER FINAL ÉPICO DE LA SAGA [TOCA O ESPACIO]';
+      ? `SIGUIENTE CINEMÁTICA [TOCA / ESPACIO]`
+      : 'VER FINAL ÉPICO [TOCA / ESPACIO]';
 
-    PixelArt.panel(ctx, 115, 248, 410, 42, '#254a3d', '#ffd43b');
-    PixelArt.text(ctx, nextLabel, 320, 265, 8, '#ffffff', 'center');
+    PixelArt.panel(ctx, 130, 236, 380, 42, '#22543d', '#ffd43b');
+    PixelArt.text(ctx, nextLabel, 320, 253, 8, '#ffffff', 'center');
   }
 
   renderGameOver(ctx) {
-    PixelArt.rect(ctx, 0, 0, this.W, this.H, '#260b14');
-    PixelArt.panel(ctx, 46, 40, 548, 280, '#1f0c16', '#ff3b5c');
+    PixelArt.rect(ctx, 0, 0, this.W, this.H, '#240b13');
+    PixelArt.panel(ctx, 56, 52, 528, 256, '#1c0b14', '#ff3b5c');
 
-    PixelArt.text(ctx, '¡FRACASO EN LA ETAPA!', 320, 64, 13, '#ff3b5c', 'center');
-    PixelArt.text(ctx, this.gameOverInfo.title, 320, 100, 7, '#ffd43b', 'center');
+    PixelArt.text(ctx, '¡CAÍSTE EN COMBATE!', 320, 78, 13, '#ff3b5c', 'center');
+    PixelArt.drawSergio(ctx, 320, 142, 2.6, 'ko', 0);
 
+    // Máximo 2 líneas cortitas de consejo
     const words = this.gameOverInfo.tip.split(' ');
     let l1 = '';
     let l2 = '';
-    let l3 = '';
     words.forEach((w) => {
-      if ((l1 + ' ' + w).length < 56) l1 += (l1 ? ' ' : '') + w;
-      else if ((l2 + ' ' + w).length < 56) l2 += (l2 ? ' ' : '') + w;
-      else l3 += (l3 ? ' ' : '') + w;
+      if ((l1 + ' ' + w).length < 54) l1 += (l1 ? ' ' : '') + w;
+      else if ((l2 + ' ' + w).length < 54) l2 += (l2 ? ' ' : '') + w;
     });
-    PixelArt.text(ctx, l1, 320, 142, 7, '#ffffff', 'center');
-    if (l2) PixelArt.text(ctx, l2, 320, 162, 7, '#ffffff', 'center');
-    if (l3) PixelArt.text(ctx, l3, 320, 182, 7, '#ffffff', 'center');
+    PixelArt.text(ctx, l1, 320, 188, 7, '#ffd43b', 'center');
+    if (l2) PixelArt.text(ctx, l2, 320, 206, 7, '#ffffff', 'center');
 
-    PixelArt.panel(ctx, 140, 242, 360, 44, '#421222', '#ffd43b');
-    PixelArt.text(ctx, 'REINTENTAR [TOCA PANTALLA / ESPACIO]', 320, 260, 8, '#ffffff', 'center');
+    PixelArt.panel(ctx, 145, 238, 350, 44, '#421222', '#ffd43b');
+    PixelArt.text(ctx, 'REINTENTAR [TOCA / ESPACIO]', 320, 256, 8, '#ffffff', 'center');
   }
 
   renderEnding(ctx) {
-    PixelArt.rect(ctx, 0, 0, this.W, this.H, '#160f29');
-    PixelArt.panel(ctx, 32, 16, 576, 328, '#1f1638', '#f5b942');
+    PixelArt.rect(ctx, 0, 0, this.W, this.H, '#0d1f17');
+    PixelArt.panel(ctx, 40, 22, 560, 316, '#153024', '#f5b942');
 
-    PixelArt.text(ctx, '¡¡SAGA COMPLETA DE 8 ETAPAS SUPERADA!!', 320, 32, 11, '#38e54d', 'center');
-    PixelArt.text(
-      ctx,
-      this.easterEggUnlocked ? 'RANGO SUPREMO: LEYENDA F.M.R. CON LOTE PROPIO' : 'RANGO: SOBREVIVIENTE F.M.R. (DESCUBRE EL EASTER EGG EN E7)',
-      320,
-      54,
-      7,
-      '#ffd43b',
-      'center'
-    );
+    PixelArt.text(ctx, '¡¡K.O. A EL DIABLO — SAGA SUPERADA!!', 320, 44, 11, '#38e54d', 'center');
+    PixelArt.text(ctx, 'SERGIO MIRANDA MURRIETA VENCIÓ A SU ALTER EGO', 320, 68, 8, '#ffd43b', 'center');
 
-    PixelArt.drawSergio(ctx, 180, 128, 2.5, 'blueprint', this.titleTimer * 5);
-    PixelArt.drawBlackPlasticStool(ctx, 305, 138, 1.9);
-    PixelArt.drawProfeGardinBoss(ctx, 445, 118, this.titleTimer, 1);
+    PixelArt.drawPalm(ctx, 115, 212);
+    PixelArt.drawSergio(ctx, 240, 168, 3.0, 'punch', this.titleTimer * 6);
+    PixelArt.drawElDiablo(ctx, 365, 174, 2.6, 'ko', 0, false);
+    PixelArt.drawCasiNada(ctx, 475, 172, 2.5, this.titleTimer * 6);
 
-    const summary = [
-      '1-2: Salvó su cel en Tingo María y tacleó por su Pollo a la Brasa.',
-      '3-4: Vomitó 500mm de chicha y salió en Facebook con su Álbum.',
-      '5-6: Rompió el trago, pidió S/20 en Discord y alquiló banquitos.',
-      '7-8: Enfrentó la obra de los suegros y le dio en el pie al Profe Gardin.'
-    ];
-    summary.forEach((line, i) => {
-      PixelArt.text(ctx, line, 320, 186 + i * 20, 6, i === 3 ? '#baffc4' : '#ffffff', 'center');
-    });
+    PixelArt.text(ctx, 'Derrotaste a El Diablo, compraste tu propio terreno', 320, 232, 7, '#ffffff', 'center');
+    PixelArt.text(ctx, 'y bailaste pandilla selvática con dignidad al 100%.', 320, 252, 7, '#baffc4', 'center');
 
-    PixelArt.panel(ctx, 150, 286, 340, 38, '#2d204f', '#6be2ff');
-    PixelArt.text(ctx, 'VOLVER AL TÍTULO [TOCA / ESPACIO]', 320, 301, 8, '#ffffff', 'center');
+    PixelArt.panel(ctx, 155, 282, 330, 38, '#22543d', '#ffd43b');
+    PixelArt.text(ctx, 'VOLVER AL INICIO [TOCA / ESPACIO]', 320, 297, 8, '#ffffff', 'center');
   }
 }
 

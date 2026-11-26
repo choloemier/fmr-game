@@ -269,6 +269,16 @@ const PixelArt = {
     if (flip) ctx.scale(-1, 1);
     const p = scale;
 
+    if (state === 'ko') {
+      // Derribado en el piso estilo Street Fighter!
+      this.rect(ctx, -16 * p, 10 * p, 30 * p, 6 * p, '#191921');
+      this.rect(ctx, -18 * p, 11 * p, 10 * p, 5 * p, '#2b598f');
+      this.rect(ctx, 10 * p, 8 * p, 8 * p, 7 * p, '#d99b72');
+      this.rect(ctx, 12 * p, 9 * p, 5 * p, 3 * p, '#0b0b0e');
+      ctx.restore();
+      return;
+    }
+
     if (state === 'tackle') {
       this.rect(ctx, -14 * p, 2 * p, 8 * p, 4 * p, '#2b598f');
       this.rect(ctx, -16 * p, 3 * p, 3 * p, 3 * p, '#111111');
@@ -289,24 +299,43 @@ const PixelArt = {
       ? (Math.floor(frame) % 2 === 0 ? 2 * p : -2 * p)
       : 0;
 
-    // Zapatillas
-    this.rect(ctx, -5 * p + legSwing, 13 * p, 4 * p, 3 * p, '#151515');
-    this.rect(ctx, 1 * p - legSwing, 13 * p, 4 * p, 3 * p, '#151515');
-    this.rect(ctx, -5 * p + legSwing, 15 * p, 4 * p, 1 * p, '#f0f0f0');
-    this.rect(ctx, 1 * p - legSwing, 15 * p, 4 * p, 1 * p, '#f0f0f0');
-
-    // Jeans azules
-    this.rect(ctx, -4 * p + legSwing * 0.5, 6 * p, 4 * p, 7 * p, '#2b598f');
-    this.rect(ctx, 0 * p - legSwing * 0.5, 6 * p, 4 * p, 7 * p, '#234975');
+    // Zapatillas y Patada Street Fighter
+    if (state === 'kick') {
+      this.rect(ctx, -4 * p, 6 * p, 4 * p, 8 * p, '#2b598f');
+      this.rect(ctx, -4 * p, 13 * p, 5 * p, 3 * p, '#151515');
+      // Pierna estirada lanzando patada alta!
+      this.rect(ctx, 2 * p, 2 * p, 11 * p, 4 * p, '#234975');
+      this.rect(ctx, 12 * p, 1 * p, 5 * p, 4 * p, '#f0f0f0');
+    } else {
+      this.rect(ctx, -5 * p + legSwing, 13 * p, 4 * p, 3 * p, '#151515');
+      this.rect(ctx, 1 * p - legSwing, 13 * p, 4 * p, 3 * p, '#151515');
+      this.rect(ctx, -5 * p + legSwing, 15 * p, 4 * p, 1 * p, '#f0f0f0');
+      this.rect(ctx, 1 * p - legSwing, 15 * p, 4 * p, 1 * p, '#f0f0f0');
+      this.rect(ctx, -4 * p + legSwing * 0.5, 6 * p, 4 * p, 7 * p, '#2b598f');
+      this.rect(ctx, 0 * p - legSwing * 0.5, 6 * p, 4 * p, 7 * p, '#234975');
+    }
 
     // Polo negro "Maceta"
-    this.rect(ctx, -6 * p, -4 * p + bob, 12 * p, 10 * p, '#191921');
+    this.rect(ctx, -6 * p, -4 * p + bob, 12 * p, 10 * p, state === 'hurt' ? '#7a1c2e' : '#191921');
     this.rect(ctx, -7 * p, -3 * p + bob, 2 * p, 4 * p, '#191921');
     this.rect(ctx, 5 * p, -3 * p + bob, 2 * p, 4 * p, '#191921');
 
-    const armOffset = state === 'run' ? -legSwing : 0;
-    this.rect(ctx, -7 * p, 1 * p + bob + armOffset * 0.5, 2 * p, 5 * p, '#d99b72');
-    this.rect(ctx, 5 * p, 1 * p + bob - armOffset * 0.5, 2 * p, 5 * p, '#d99b72');
+    // Brazos según estado de combate o carga
+    if (state === 'punch') {
+      this.rect(ctx, -7 * p, 0, 2 * p, 5 * p, '#d99b72');
+      this.rect(ctx, 5 * p, -2 * p, 11 * p, 4 * p, '#d99b72');
+      this.rect(ctx, 14 * p, -3 * p, 5 * p, 5 * p, '#ffd43b'); // destello de puño!
+    } else if (state === 'hadouken') {
+      this.rect(ctx, 4 * p, -2 * p, 10 * p, 5 * p, '#d99b72');
+      this.rect(ctx, 13 * p, -4 * p, 6 * p, 8 * p, '#c77dff');
+    } else if (state === 'block') {
+      this.rect(ctx, 3 * p, -7 * p, 4 * p, 10 * p, '#d99b72');
+      this.rect(ctx, 7 * p, -8 * p, 2 * p, 12 * p, '#6be2ff'); // escudo guardia
+    } else {
+      const armOffset = state === 'run' ? -legSwing : 0;
+      this.rect(ctx, -7 * p, 1 * p + bob + armOffset * 0.5, 2 * p, 5 * p, '#d99b72');
+      this.rect(ctx, 5 * p, 1 * p + bob - armOffset * 0.5, 2 * p, 5 * p, '#d99b72');
+    }
 
     if (state === 'bricks') {
       this.rect(ctx, 3 * p, -1 * p + bob, 7 * p, 4 * p, '#b84a27');
@@ -726,6 +755,93 @@ const PixelArt = {
         h: 9 * p + 8
       }
     };
+  },
+
+  // Chica "Casi Nada" independiente para cinemáticas y Boss Final
+  drawCasiNada(ctx, x, y, scale = 2, frame = 0) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    const p = scale;
+    const bob = Math.floor(frame) % 2 === 0 ? -1 : 0;
+    this.rect(ctx, -4 * p, 6 * p, 3 * p, 7 * p, '#2b4c7e');
+    this.rect(ctx, 1 * p, 6 * p, 3 * p, 7 * p, '#2b4c7e');
+    this.rect(ctx, -5 * p, -3 * p + bob, 10 * p, 9 * p, '#9d75cb');
+    this.rect(ctx, -4 * p, -10 * p + bob, 8 * p, 7 * p, '#e0ac8b');
+    this.rect(ctx, -6 * p, -12 * p + bob, 11 * p, 9 * p, '#5c3a21');
+    this.rect(ctx, -3 * p, -9 * p + bob, 6 * p, 6 * p, '#e0ac8b');
+    this.rect(ctx, -2 * p, -8 * p + bob, 2 * p, 2 * p, '#111');
+    this.rect(ctx, 2 * p, -8 * p + bob, 2 * p, 2 * p, '#111');
+    ctx.restore();
+  },
+
+  // ------------------------------------------------------------
+  // BOSS FINAL ALTER EGO: "EL DIABLO" (Versión oscura/roja de Sergio estilo Akuma/Bison!)
+  // ------------------------------------------------------------
+  drawElDiablo(ctx, x, y, scale = 2.6, state = 'idle', frame = 0, flip = true) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (flip) ctx.scale(-1, 1);
+    const p = scale;
+
+    if (state === 'ko') {
+      this.rect(ctx, -16 * p, 10 * p, 30 * p, 6 * p, '#4a0816');
+      this.rect(ctx, -18 * p, 11 * p, 10 * p, 5 * p, '#1a1118');
+      this.rect(ctx, 10 * p, 8 * p, 8 * p, 7 * p, '#b56576');
+      ctx.restore();
+      return;
+    }
+
+    // Aura de fuego carmesí alrededor de EL DIABLO!
+    const auraH = 16 + Math.sin(frame * 10) * 4;
+    this.rect(ctx, -9 * p, -auraH * p, 18 * p, (auraH + 15) * p, 'rgba(255, 25, 65, 0.18)');
+    if (Math.floor(frame * 8) % 2 === 0) {
+      this.rect(ctx, -8 * p, -18 * p, 3 * p, 5 * p, '#ff3b5c');
+      this.rect(ctx, 6 * p, -17 * p, 3 * p, 5 * p, '#ff9f1c');
+    }
+
+    const bob = Math.floor(frame) % 2 === 0 ? -1 * p : 0;
+    const legSwing = state === 'walk' ? (Math.floor(frame) % 2 === 0 ? 2 * p : -2 * p) : 0;
+
+    // Piernas / Rodillazo volador
+    if (state === 'kick') {
+      this.rect(ctx, -4 * p, 6 * p, 4 * p, 8 * p, '#1f1016');
+      this.rect(ctx, 2 * p, 1 * p, 12 * p, 5 * p, '#3d0c18');
+      this.rect(ctx, 12 * p, 0, 5 * p, 5 * p, '#ff3b5c');
+    } else {
+      this.rect(ctx, -5 * p + legSwing, 13 * p, 4 * p, 3 * p, '#0a0507');
+      this.rect(ctx, 1 * p - legSwing, 13 * p, 4 * p, 3 * p, '#0a0507');
+      this.rect(ctx, -4 * p + legSwing * 0.5, 6 * p, 4 * p, 7 * p, '#241118');
+      this.rect(ctx, 0 * p - legSwing * 0.5, 6 * p, 4 * p, 7 * p, '#1a0b10');
+    }
+
+    // Chaleco de pelea carmesí/negro sin mangas mostrando brazos maceta oscuros
+    this.rect(ctx, -6 * p, -4 * p + bob, 12 * p, 10 * p, state === 'hurt' ? '#ffffff' : '#590d22');
+    this.rect(ctx, -2 * p, -4 * p + bob, 4 * p, 10 * p, '#1a090d');
+
+    if (state === 'punch' || state === 'fireball') {
+      this.rect(ctx, 5 * p, -2 * p, 12 * p, 4 * p, '#c97a63');
+      this.rect(ctx, 15 * p, -4 * p, 6 * p, 7 * p, '#ff3b5c');
+    } else {
+      this.rect(ctx, -8 * p, -2 * p + bob, 3 * p, 7 * p, '#c97a63');
+      this.rect(ctx, 5 * p, -2 * p + bob, 3 * p, 7 * p, '#c97a63');
+    }
+
+    // Cabeza + Cuernos/Puntas de cabello diabólico + Lentes gruesos con ojos ROJOS BRILLANTES!
+    this.rect(ctx, -4 * p, -12 * p + bob, 8 * p, 8 * p, '#c97a63');
+    this.rect(ctx, -5 * p, -15 * p + bob, 10 * p, 4 * p, '#14080e');
+    // Cuernitos / mechones rojos hacia arriba!
+    this.rect(ctx, -6 * p, -18 * p + bob, 3 * p, 4 * p, '#d90429');
+    this.rect(ctx, 3 * p, -18 * p + bob, 3 * p, 4 * p, '#d90429');
+
+    // Lentes negros con brillo carmesí maligno
+    this.rect(ctx, -3 * p, -10 * p + bob, 4 * p, 3 * p, '#09090c');
+    this.rect(ctx, 1 * p, -10 * p + bob, 4 * p, 3 * p, '#09090c');
+    this.rect(ctx, -2 * p, -9 * p + bob, 2 * p, 1 * p, '#ff2a55');
+    this.rect(ctx, 2 * p, -9 * p + bob, 2 * p, 1 * p, '#ff2a55');
+    // Sonrisa malvada
+    this.rect(ctx, -1 * p, -6 * p + bob, 4 * p, 1 * p, '#ffffff');
+
+    ctx.restore();
   }
 };
 

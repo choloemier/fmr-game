@@ -9,10 +9,9 @@
 }
 
 :root {
-  --bg-dark: #0d0b14;
-  --panel-bg: #1a1628;
+  --bg-dark: #0c1410;
+  --panel-bg: #14221b;
   --border-gold: #f5b942;
-  --accent-purple: #9b30ff;
   --accent-red: #ff3b5c;
   --accent-green: #38e54d;
   --pixel-font: 'Press Start 2P', 'Courier New', monospace;
@@ -23,7 +22,7 @@ html, body {
   height: 100%;
   overscroll-behavior: none;
   overflow: hidden;
-  background: radial-gradient(circle at center, #1e1833 0%, #09070e 100%);
+  background: radial-gradient(circle at center, #183024 0%, #09110d 100%);
   color: #f4f4f8;
   font-family: var(--pixel-font);
 }
@@ -50,11 +49,11 @@ body {
   align-items: center;
   justify-content: space-between;
   background: var(--panel-bg);
-  border: 3px solid #3a3158;
-  box-shadow: 0 3px 0 #08060c;
+  border: 3px solid #2d5a43;
+  box-shadow: 0 3px 0 #070d0a;
   padding: 6px 10px;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
@@ -74,38 +73,39 @@ body {
 }
 
 .brand-sub {
-  font-size: 9px;
+  font-size: 8px;
   color: var(--border-gold);
 }
 
 .top-controls {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  flex-wrap: wrap;
 }
 
 .stage-btn,
 .ctrl-btn {
   font-family: var(--pixel-font);
   font-size: 8px;
-  padding: 6px 8px;
-  background: #2b2342;
-  color: #ddd;
-  border: 2px solid #594b82;
+  padding: 6px 7px;
+  background: #1d362a;
+  color: #e2f5eb;
+  border: 2px solid #407a5c;
   cursor: pointer;
-  box-shadow: 0 2px 0 #0d0a16;
+  box-shadow: 0 2px 0 #08120d;
+}
+
+.boss-btn {
+  background: #4a0e1c;
+  border-color: #ff4d6d;
+  color: #ffd6de;
 }
 
 .stage-btn.current {
   background: var(--border-gold);
-  color: #161020;
+  color: #141008;
   border-color: #fff;
-}
-
-.ctrl-btn.active {
-  background: #235732;
-  border-color: var(--accent-green);
-  color: #baffc4;
 }
 
 #screen-container {
@@ -115,7 +115,7 @@ body {
   background: #000;
   border: 4px solid var(--border-gold);
   box-shadow:
-    0 0 0 3px #281f3d,
+    0 0 0 3px #1b3829,
     0 10px 28px rgba(0, 0, 0, 0.85);
   display: flex;
   align-items: center;
@@ -134,30 +134,12 @@ body {
   cursor: crosshair;
 }
 
-#scanlines {
-  display: none;
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0) 50%,
-    rgba(0, 0, 0, 0.22) 50%
-  );
-  background-size: 100% 4px;
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
-}
-
-#screen-container.crt #scanlines {
-  display: block;
-}
-
 #bottom-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: var(--panel-bg);
-  border: 3px solid #3a3158;
+  border: 3px solid #2d5a43;
   padding: 8px 14px;
   gap: 12px;
   flex-shrink: 0;
@@ -175,9 +157,9 @@ body {
 .dpad-center {
   width: 42px;
   height: 38px;
-  background: #1f1930;
-  border: 2px solid #3f3460;
-  color: #635391;
+  background: #102118;
+  border: 2px solid #2d5a43;
+  color: #407a5c;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -187,14 +169,14 @@ body {
 .pad-btn {
   width: 42px;
   height: 38px;
-  background: #2e2547;
+  background: #1f3d2e;
   color: #fff;
-  border: 2px solid #7563ab;
+  border: 2px solid #529975;
   border-radius: 4px;
   font-family: var(--pixel-font);
   font-size: 12px;
   cursor: pointer;
-  box-shadow: 0 3px 0 #0a0812;
+  box-shadow: 0 3px 0 #08120d;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -205,7 +187,7 @@ body {
   color: #000;
   border-color: #fff;
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #0a0812;
+  box-shadow: 0 1px 0 #08120d;
 }
 
 .hint-bar {
@@ -214,7 +196,7 @@ body {
   align-items: center;
   gap: 5px;
   font-size: 8px;
-  color: #bfb8d6;
+  color: #c8e6d5;
   text-align: center;
   flex: 1;
 }
@@ -225,7 +207,7 @@ body {
 
 .fictional-note {
   font-size: 7px;
-  color: #8f84b3;
+  color: #7ab896;
 }
 
 .touch-actions {
@@ -260,16 +242,13 @@ body {
   background: #ff6b86;
 }
 
-/* Optimización para Celulares en Vertical (Portrait) */
 @media (max-width: 780px) and (orientation: portrait) {
   #arcade-wrapper {
     padding: 4px;
     gap: 6px;
     max-height: none;
   }
-  .brand-sub {
-    display: none;
-  }
+  .brand-sub,
   .hint-bar {
     display: none;
   }
@@ -296,7 +275,6 @@ body {
   }
 }
 
-/* Optimización para Celulares en Horizontal (Landscape) */
 @media (max-height: 500px) and (orientation: landscape) {
   #arcade-wrapper {
     padding: 3px 6px;
